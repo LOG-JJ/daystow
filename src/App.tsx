@@ -37,25 +37,14 @@ export function App() {
     saveState(state);
   }, [state]);
 
-  // Sync dark mode, theme-color meta tag, and iOS full-bleed root background during splash
+  // Sync dark mode and theme-color meta tag cleanly (never paint root blue so splash exit never bleeds)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.darkMode);
-    if (showSplash) {
-      document.documentElement.style.backgroundColor = '#122184';
-      document.body.style.backgroundColor = '#122184';
-    } else {
-      document.documentElement.style.backgroundColor = '';
-      document.body.style.backgroundColor = '';
-    }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      if (showSplash) {
-        meta.setAttribute('content', '#122184');
-      } else {
-        meta.setAttribute('content', state.darkMode ? '#101012' : '#F2F4F6');
-      }
+      meta.setAttribute('content', state.darkMode ? '#101012' : '#F2F4F6');
     }
-  }, [state.darkMode, showSplash]);
+  }, [state.darkMode]);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -326,7 +315,7 @@ export function App() {
         </main>
 
         {/* iOS-Style Floating Translucent Glass Dock */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[max(14px,env(safe-area-inset-bottom))] flex justify-center">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[max(12px,calc(env(safe-area-inset-bottom)-14px))] flex justify-center">
           <nav
             aria-label="하단 내비게이션"
             className="tds-floating-dock pointer-events-auto w-full rounded-full p-1.5"
