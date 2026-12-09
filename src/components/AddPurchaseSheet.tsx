@@ -29,7 +29,7 @@ interface AddPurchaseSheetProps {
 const PRESETS: { label: string; name: string; category: Category; price: number; cycleDays: number; icon: ItemIconType }[] = [
   { label: '화장지 30롤', name: '화장지 30롤', category: '욕실·세탁', price: 21900, cycleDays: 45, icon: 'tissue' },
   { label: '세탁세제', name: '세탁세제 2.7L', category: '욕실·세탁', price: 16900, cycleDays: 40, icon: 'detergent' },
-  { label: '생수 12병', name: '생수 2L 12병', category: '식료품', price: 11800, cycleDays: 14, icon: 'water' },
+  { label: '쌀 10kg', name: '쌀 10kg', category: '식료품', price: 32900, cycleDays: 30, icon: 'rice' },
   { label: '주방세제', name: '주방세제 1.2L', category: '주방', price: 7900, cycleDays: 35, icon: 'dish' }
 ];
 

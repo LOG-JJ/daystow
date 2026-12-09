@@ -37,9 +37,16 @@ export function App() {
     saveState(state);
   }, [state]);
 
-  // Sync dark mode & theme-color meta tag
+  // Sync dark mode, theme-color meta tag, and iOS full-bleed root background during splash
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.darkMode);
+    if (showSplash) {
+      document.documentElement.style.backgroundColor = '#122184';
+      document.body.style.backgroundColor = '#122184';
+    } else {
+      document.documentElement.style.backgroundColor = '';
+      document.body.style.backgroundColor = '';
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       if (showSplash) {
@@ -208,13 +215,13 @@ export function App() {
   const remainingShoppingCount = state.shopping.filter((s) => !s.done).length;
 
   return (
-    <div className="min-h-dvh w-full flex justify-center">
+    <div className="fixed inset-0 w-full h-full flex justify-center overflow-hidden">
       {/* Splash Screen: White Record Card Flying into D-Drawer */}
       {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
 
-      {/* Mobile-First App Shell (full-bleed on phones, sleek 430px centered frame on desktop) */}
+      {/* Mobile-First App Shell (fixed edge-to-edge on iOS PWA, centered 430px on desktop) */}
       <div
-        className="relative w-full max-w-[430px] h-dvh flex flex-col overflow-hidden sm:shadow-2xl"
+        className="relative w-full max-w-[430px] h-full flex flex-col overflow-hidden sm:shadow-2xl"
         style={{ backgroundColor: 'var(--tds-bg)' }}
       >
         {/* TDS 52px Top Navigation Bar */}

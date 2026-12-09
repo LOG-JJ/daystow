@@ -18,27 +18,29 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
   const [selectedBarIdx, setSelectedBarIdx] = useState(5);
 
   const viewMonthKey = getMonthKey(viewYear, viewMonth);
-  const currentMonthKey = getMonthKey(now.getFullYear(), now.getMonth() + 1);
 
   const monthPurchases = purchases.filter((p) => p.date.startsWith(viewMonthKey));
   const monthTotal = monthPurchases.reduce((s, p) => s + p.price, 0);
 
-  const currentMonthTotal = purchases
-    .filter((p) => p.date.startsWith(currentMonthKey))
+  const prevDt = new Date(viewYear, viewMonth - 2, 1);
+  const prevMonthKey = getMonthKey(prevDt.getFullYear(), prevDt.getMonth() + 1);
+  const lastMonthAmount = purchases
+    .filter((p) => p.date.startsWith(prevMonthKey))
     .reduce((s, p) => s + p.price, 0);
-
-  const lastMonthAmount = pastMonths[pastMonths.length - 1]?.amount ?? 160900;
+  const hasPrevMonthData = lastMonthAmount > 0;
   const diffFromLast = lastMonthAmount - monthTotal;
 
-  // Build 6-month series
-  const sixMonths = [
-    ...pastMonths.slice(-5).map((m) => {
-      const actual = purchases.filter((p) => p.date.startsWith(m.monthKey)).reduce((s, p) => s + p.price, 0);
-      return { label: m.label, amount: Math.max(m.amount, actual) };
-    }),
-    { label: `${now.getMonth() + 1}월`, amount: currentMonthTotal }
-  ];
-  const maxBar = Math.max(...sixMonths.map((m) => m.amount), 100000);
+  // Build 6-month series purely from real recorded purchases
+  const sixMonths = Array.from({ length: 6 }, (_, i) => {
+    const offset = 5 - i;
+    const dt = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    const key = getMonthKey(dt.getFullYear(), dt.getMonth() + 1);
+    const actual = purchases.filter((p) => p.date.startsWith(key)).reduce((s, p) => s + p.price, 0);
+    const seeded = pastMonths.find((m) => m.monthKey === key)?.amount ?? 0;
+    return { label: `${dt.getMonth() + 1}월`, amount: Math.max(actual, seeded) };
+  });
+  const maxBar = Math.max(...sixMonths.map((m) => m.amount), 1);
+  const hasAnyChartData = sixMonths.some((m) => m.amount > 0);
 
   // Calendar grid computation
   const firstDayOfWeek = new Date(viewYear, viewMonth - 1, 1).getDay();
@@ -107,7 +109,7 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
           {formatWon(monthTotal)}
         </p>
 
-        {isCurrentMonthView && (
+        {hasPrevMonthData && (
           <p
             className="tds-t7 font-medium mt-1"
             style={{ color: diffFromLast >= 0 ? 'var(--tds-green500)' : 'var(--tds-red500)' }}
@@ -268,7 +270,7 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
 
             <div className="h-36 flex items-end justify-between gap-2.5 pt-2">
               {sixMonths.map((m, idx) => {
-                const hPct = Math.max(14, Math.round((m.amount / maxBar) * 100));
+                const hPct = hasAnyChartData && m.amount > 0 ? Math.max(14, Math.round((m.amount / maxBar) * 100)) : 8;
                 const active = idx === selectedBarIdx;
                 return (
                   <button
@@ -282,7 +284,7 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
                       style={{
                         ['--d' as string]: `${idx * 45}ms`,
                         height: `${hPct}%`,
-                        backgroundColor: active ? 'var(--tds-blue500)' : 'var(--tds-grey200)'
+                        backgroundColor: active && m.amount > 0 ? 'var(--tds-blue500)' : 'var(--tds-grey200)'
                       }}
                     />
                     <span
@@ -303,39 +305,47 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
               어디에 가장 많이 썼나요
             </h2>
 
-            <div className="h-2.5 rounded-full overflow-hidden flex gap-0.5 mb-4">
-              {catEntries.map(([cat, sum]) => (
-                <div
-                  key={cat}
-                  style={{
-                    width: `${Math.round((sum / catTotal) * 100)}%`,
-                    backgroundColor: CATEGORY_BAR_COLORS[cat]
-                  }}
-                />
-              ))}
-            </div>
+            {catEntries.length === 0 ? (
+              <p className="tds-t7 font-normal py-2" style={{ color: 'var(--tds-grey600)' }}>
+                구매 기록을 남기면 카테고리별 비중을 보여드려요
+              </p>
+            ) : (
+              <>
+                <div className="h-2.5 rounded-full overflow-hidden flex gap-0.5 mb-4">
+                  {catEntries.map(([cat, sum]) => (
+                    <div
+                      key={cat}
+                      style={{
+                        width: `${Math.round((sum / catTotal) * 100)}%`,
+                        backgroundColor: CATEGORY_BAR_COLORS[cat]
+                      }}
+                    />
+                  ))}
+                </div>
 
-            <div className="space-y-3">
-              {catEntries.map(([cat, sum]) => {
-                const pct = Math.round((sum / catTotal) * 100);
-                return (
-                  <div key={cat} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CATEGORY_BAR_COLORS[cat] }} />
-                      <span className="tds-t6 font-medium" style={{ color: 'var(--tds-grey800)' }}>
-                        {cat}
-                      </span>
-                      <span className="tds-t7 font-normal tds-num" style={{ color: 'var(--tds-grey600)' }}>
-                        {pct}%
-                      </span>
-                    </div>
-                    <span className="tds-t6 font-semibold tds-num" style={{ color: 'var(--tds-grey900)' }}>
-                      {formatWon(sum)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+                <div className="space-y-3">
+                  {catEntries.map(([cat, sum]) => {
+                    const pct = Math.round((sum / catTotal) * 100);
+                    return (
+                      <div key={cat} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CATEGORY_BAR_COLORS[cat] }} />
+                          <span className="tds-t6 font-medium" style={{ color: 'var(--tds-grey800)' }}>
+                            {cat}
+                          </span>
+                          <span className="tds-t7 font-normal tds-num" style={{ color: 'var(--tds-grey600)' }}>
+                            {pct}%
+                          </span>
+                        </div>
+                        <span className="tds-t6 font-semibold tds-num" style={{ color: 'var(--tds-grey900)' }}>
+                          {formatWon(sum)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </section>
         </>
       )}
