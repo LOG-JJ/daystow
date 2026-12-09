@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+.wrangler/
+
+# Environment & local files
+.env
+.env.*
+*.local
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Local design concept media (keep locally, exclude from build repo)
+Daystow-splash-concept.png
+Daystow-splash-motion*.mp4
