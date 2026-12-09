@@ -155,12 +155,12 @@ body {
 }
 
 /* =====================================================================
-   DAYSTOW SPLASH MOTION: White Record Card Flying into D-Drawer Slot
+   DAYSTOW SPLASH MOTION: Single Fluid Swoop — White Card into D-Drawer
    ===================================================================== */
 @keyframes daystowDrawerEnter {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.9);
+    transform: translateY(10px) scale(0.92);
   }
   100% {
     opacity: 1;
@@ -168,42 +168,26 @@ body {
   }
 }
 
+@keyframes daystowCardFade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
 @keyframes daystowCardFlyIn {
   0% {
-    opacity: 0;
-    transform: translate(16px, -84px) rotate(-14deg) scale(1.06);
-  }
-  18% {
-    opacity: 1;
-    transform: translate(8px, -54px) rotate(-7deg) scale(1.03);
-  }
-  44% {
-    opacity: 1;
-    transform: translate(0px, -22px) rotate(0deg) scale(1);
-  }
-  78% {
-    opacity: 1;
-    transform: translate(0px, 3px) rotate(0deg) scale(1);
-  }
-  90% {
-    opacity: 1;
-    transform: translate(0px, -1px) rotate(0deg) scale(1);
+    transform: translate(10px, -82px) rotate(-9deg) scale(1.04);
   }
   100% {
-    opacity: 1;
     transform: translate(0px, 0px) rotate(0deg) scale(1);
   }
 }
 
 @keyframes daystowDrawerSettle {
-  0%, 72% {
+  0% {
     transform: scale(1, 1) translateY(0);
   }
-  82% {
-    transform: scale(1.03, 0.955) translateY(3px);
-  }
-  92% {
-    transform: scale(0.99, 1.015) translateY(-1px);
+  42% {
+    transform: scale(1.028, 0.962) translateY(2.5px);
   }
   100% {
     transform: scale(1, 1) translateY(0);
@@ -211,33 +195,33 @@ body {
 }
 
 @keyframes daystowCardLinesFade {
-  0%, 48% {
+  0% {
     opacity: 0.55;
   }
-  75%, 100% {
+  100% {
     opacity: 0;
   }
 }
 
 @keyframes daystowSlotFlash {
-  0%, 72% {
+  0% {
     opacity: 0;
-    transform: scaleX(0.6);
+    transform: scaleX(0.65);
   }
-  82% {
+  35% {
     opacity: 0.9;
-    transform: scaleX(1.08);
+    transform: scaleX(1.06);
   }
   100% {
     opacity: 0;
-    transform: scaleX(1.25);
+    transform: scaleX(1.2);
   }
 }
 
 @keyframes daystowTextRise {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
@@ -252,37 +236,39 @@ body {
   }
   100% {
     opacity: 0;
-    transform: scale(1.04);
+    transform: scale(1.035);
     pointer-events: none;
   }
 }
 
 .anim-drawer-enter {
-  animation: daystowDrawerEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: daystowDrawerEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .anim-drawer-settle {
   transform-origin: 50% 60%;
-  animation: daystowDrawerSettle 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  animation: daystowDrawerSettle 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.56s both;
 }
 .anim-card-fly {
   transform-origin: 48px 47px;
-  animation: daystowCardFlyIn 1.08s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  animation:
+    daystowCardFade 0.14s ease-out 0.1s both,
+    daystowCardFlyIn 0.54s cubic-bezier(0.22, 1.08, 0.36, 1) 0.1s both;
 }
 .anim-card-lines {
-  animation: daystowCardLinesFade 1.08s ease 0.2s both;
+  animation: daystowCardLinesFade 0.26s ease-out 0.36s both;
 }
 .anim-slot-flash {
   transform-origin: 48.5px 47px;
-  animation: daystowSlotFlash 1.15s ease-out 0.16s both;
+  animation: daystowSlotFlash 0.36s ease-out 0.54s both;
 }
 .anim-text-rise {
-  animation: daystowTextRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+  animation: daystowTextRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
 }
 .anim-sub-rise {
-  animation: daystowTextRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.68s both;
+  animation: daystowTextRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
 }
 .anim-splash-exit {
-  animation: daystowSplashExit 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: daystowSplashExit 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* =====================================================================

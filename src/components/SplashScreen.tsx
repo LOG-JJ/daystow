@@ -13,8 +13,8 @@ export function SplashScreen({ onDone }: SplashScreenProps) {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const exitTimer = window.setTimeout(() => setExiting(true), 1780);
-    const doneTimer = window.setTimeout(() => onDone(), 2140);
+    const exitTimer = window.setTimeout(() => setExiting(true), 1220);
+    const doneTimer = window.setTimeout(() => onDone(), 1500);
     return () => {
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
