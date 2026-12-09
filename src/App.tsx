@@ -11,6 +11,12 @@ import { SplashScreen } from './components/SplashScreen';
 import { loadState, saveState } from './data/storage';
 import type { DaystowState, PurchaseItem, ShoppingItem, TabId } from './types';
 import { formatWon, getTodayISO } from './utils/format';
+import {
+  DARK_STATUS_COLOR,
+  LIGHT_STATUS_COLOR,
+  SPLASH_STATUS_COLOR,
+  syncStatusBarColor
+} from './utils/statusBar';
 import { useTdsRipple } from './utils/useTdsRipple';
 
 export function App() {
@@ -39,26 +45,17 @@ export function App() {
     saveState(state);
   }, [state]);
 
-  // Sync dark mode and force iOS Safari / PWA status bar theme-color repaint
+  // Sync dark mode + splash classes (which drive root/status-bar-tint backgrounds in CSS)
+  // and the iOS standalone status bar colour. showSplash is a dep so the bar is re-sampled
+  // once the fading splash (itself a fixed, sampled element) is finally unmounted.
   useEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('dark', state.darkMode);
-
-    const nextColor = splashThemeActive
-      ? '#122184'
-      : state.darkMode
-        ? '#101012'
-        : '#F2F4F6';
-
-    html.style.colorScheme = splashThemeActive || state.darkMode ? 'dark' : 'light';
-
-    // Re-inserting <meta name="theme-color"> ensures iOS standalone PWA immediately repaints the top status bar
-    document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
-    const freshMeta = document.createElement('meta');
-    freshMeta.name = 'theme-color';
-    freshMeta.content = nextColor;
-    document.head.appendChild(freshMeta);
-  }, [state.darkMode, splashThemeActive]);
+    html.classList.toggle('splash', splashThemeActive);
+    syncStatusBarColor(
+      splashThemeActive ? SPLASH_STATUS_COLOR : state.darkMode ? DARK_STATUS_COLOR : LIGHT_STATUS_COLOR
+    );
+  }, [state.darkMode, splashThemeActive, showSplash]);
 
   const handleToggleDark = () => {
     const html = document.documentElement;
@@ -229,6 +226,9 @@ export function App() {
 
   return (
     <div className="fixed inset-0 w-full h-full flex justify-center overflow-hidden">
+      {/* Opaque fixed strip under the iOS status bar: iOS 26+ samples its colour for the bar tint */}
+      <div aria-hidden="true" className="status-bar-tint" />
+
       {/* Splash Screen: White Record Card Flying into D-Drawer */}
       {showSplash && (
         <SplashScreen

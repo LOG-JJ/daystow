@@ -15,7 +15,7 @@ export default defineConfig({
         short_name: 'Daystow',
         description: '집 생필품 구매 날짜, 금액, 교체 주기를 한눈에 기록하고 관리하는 PWA 앱',
         theme_color: '#F2F4F6',
-        background_color: '#F2F4F6',
+        background_color: '#122184',
         display: 'standalone',
         orientation: 'portrait',
         lang: 'ko',
