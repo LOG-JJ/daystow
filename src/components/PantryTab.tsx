@@ -99,7 +99,7 @@ export function PantryTab({ purchases, onStepQty, onSelectItem }: PantryTabProps
               찾는 생필품이 없어요
             </p>
             <p className="tds-t7 font-normal mt-1" style={{ color: 'var(--tds-grey600)' }}>
-              새로 산 품목을 기록해 보세요
+              새로 구매한 품목을 기록해 보세요
             </p>
           </div>
         ) : (

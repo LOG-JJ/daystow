@@ -211,7 +211,7 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
 
             {selectedDayItems.length === 0 ? (
               <p className="tds-t7 font-normal py-2" style={{ color: 'var(--tds-grey600)' }}>
-                이날은 산 생필품이 없어요
+                이날은 구매한 생필품이 없어요
               </p>
             ) : (
               <div className="-mx-2">
