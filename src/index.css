@@ -44,6 +44,7 @@
 }
 
 html.dark {
+  color-scheme: dark;
   --tds-bg: #101012;
   --tds-surface: #17171C;
   --tds-surface-sub: #1E1E24;
@@ -77,6 +78,7 @@ html.dark {
 }
 
 html {
+  color-scheme: light;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -440,6 +442,20 @@ html.dark .tds-floating-dock {
 }
 html.dark .tds-dock-indicator {
   background: rgba(255, 255, 255, 0.12);
+}
+
+/* Smooth crossfade across all surfaces when switching Light <-> Dark theme */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    fill 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .tds-segment-track {
   background-color: var(--tds-grey100);

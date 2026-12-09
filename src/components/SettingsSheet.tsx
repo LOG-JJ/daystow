@@ -73,13 +73,18 @@ export function SettingsSheet({
               </p>
             </div>
             <div
-              className="w-12 h-7 rounded-full p-0.5 transition-colors flex items-center shrink-0"
+              className="w-12 h-7 rounded-full p-0.5 shrink-0 relative transition-colors duration-300"
               style={{
-                backgroundColor: darkMode ? 'var(--tds-blue500)' : 'var(--tds-grey300)',
-                justifyContent: darkMode ? 'flex-end' : 'flex-start'
+                backgroundColor: darkMode ? 'var(--tds-blue500)' : 'var(--tds-grey300)'
               }}
             >
-              <span className="w-6 h-6 rounded-full bg-white shadow-sm block" />
+              <span
+                className="w-6 h-6 rounded-full bg-white shadow-sm block"
+                style={{
+                  transform: darkMode ? 'translateX(20px)' : 'translateX(0px)',
+                  transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)'
+                }}
+              />
             </div>
           </button>
 

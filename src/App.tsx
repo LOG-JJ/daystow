@@ -32,25 +32,43 @@ export function App() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const completeTimerRef = useRef<number | null>(null);
+  const themeAnimTimerRef = useRef<number | null>(null);
 
   // Persist to localStorage
   useEffect(() => {
     saveState(state);
   }, [state]);
 
-  // Sync dark mode and iOS status bar theme-color (#122184 during splash, then app bg as splash exits)
+  // Sync dark mode and force iOS Safari / PWA status bar theme-color repaint
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', state.darkMode);
+    const html = document.documentElement;
+    html.classList.toggle('dark', state.darkMode);
+
     const nextColor = splashThemeActive
       ? '#122184'
       : state.darkMode
         ? '#101012'
         : '#F2F4F6';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', nextColor);
-    }
+
+    html.style.colorScheme = splashThemeActive || state.darkMode ? 'dark' : 'light';
+
+    // Re-inserting <meta name="theme-color"> ensures iOS standalone PWA immediately repaints the top status bar
+    document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
+    const freshMeta = document.createElement('meta');
+    freshMeta.name = 'theme-color';
+    freshMeta.content = nextColor;
+    document.head.appendChild(freshMeta);
   }, [state.darkMode, splashThemeActive]);
+
+  const handleToggleDark = () => {
+    const html = document.documentElement;
+    html.classList.add('theme-transitioning');
+    if (themeAnimTimerRef.current) window.clearTimeout(themeAnimTimerRef.current);
+    themeAnimTimerRef.current = window.setTimeout(() => {
+      html.classList.remove('theme-transitioning');
+    }, 400);
+    setState((prev) => ({ ...prev, darkMode: !prev.darkMode }));
+  };
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -502,7 +520,7 @@ export function App() {
           open={settingsOpen}
           darkMode={state.darkMode}
           onClose={() => setSettingsOpen(false)}
-          onToggleDark={() => setState((prev) => ({ ...prev, darkMode: !prev.darkMode }))}
+          onToggleDark={handleToggleDark}
           onExportJSON={handleExportJSON}
         />
       </div>
