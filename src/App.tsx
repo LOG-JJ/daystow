@@ -18,6 +18,7 @@ export function App() {
   const [state, setState] = useState<DaystowState>(() => loadState());
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [showSplash, setShowSplash] = useState(true);
+  const [splashThemeActive, setSplashThemeActive] = useState(true);
   const [scrolled, setScrolled] = useState(false);
 
   const [addSheetOpen, setAddSheetOpen] = useState(false);
@@ -37,14 +38,19 @@ export function App() {
     saveState(state);
   }, [state]);
 
-  // Sync dark mode and theme-color meta tag cleanly (never paint root blue so splash exit never bleeds)
+  // Sync dark mode and iOS status bar theme-color (#122184 during splash, then app bg as splash exits)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.darkMode);
+    const nextColor = splashThemeActive
+      ? '#122184'
+      : state.darkMode
+        ? '#101012'
+        : '#F2F4F6';
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', state.darkMode ? '#101012' : '#F2F4F6');
+      meta.setAttribute('content', nextColor);
     }
-  }, [state.darkMode]);
+  }, [state.darkMode, splashThemeActive]);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -206,7 +212,15 @@ export function App() {
   return (
     <div className="fixed inset-0 w-full h-full flex justify-center overflow-hidden">
       {/* Splash Screen: White Record Card Flying into D-Drawer */}
-      {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
+      {showSplash && (
+        <SplashScreen
+          onExitStart={() => setSplashThemeActive(false)}
+          onDone={() => {
+            setSplashThemeActive(false);
+            setShowSplash(false);
+          }}
+        />
+      )}
 
       {/* Mobile-First App Shell (fixed edge-to-edge on iOS PWA, centered 430px on desktop) */}
       <div

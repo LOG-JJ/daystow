@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface SplashScreenProps {
+  onExitStart?: () => void;
   onDone: () => void;
 }
 
@@ -9,22 +10,30 @@ interface SplashScreenProps {
  * "하루치 기록을 서랍에 넣어 둔다는 뜻. 카드가 꽂힌 서랍을 알파벳 D로 만들었어요."
  * White record card flies down smoothly and tucks into the D-drawer slot.
  */
-export function SplashScreen({ onDone }: SplashScreenProps) {
+export function SplashScreen({ onExitStart, onDone }: SplashScreenProps) {
   const [exiting, setExiting] = useState(false);
+  const onExitStartRef = useRef(onExitStart);
+  const onDoneRef = useRef(onDone);
+  onExitStartRef.current = onExitStart;
+  onDoneRef.current = onDone;
 
   useEffect(() => {
-    const exitTimer = window.setTimeout(() => setExiting(true), 1220);
-    const doneTimer = window.setTimeout(() => onDone(), 1500);
+    const exitTimer = window.setTimeout(() => {
+      setExiting(true);
+      onExitStartRef.current?.();
+    }, 1220);
+    const doneTimer = window.setTimeout(() => onDoneRef.current(), 1500);
     return () => {
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [onDone]);
+  }, []);
 
   const handleSkip = () => {
     if (exiting) return;
     setExiting(true);
-    window.setTimeout(onDone, 280);
+    onExitStartRef.current?.();
+    window.setTimeout(() => onDoneRef.current(), 280);
   };
 
   return (
