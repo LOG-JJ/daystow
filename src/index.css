@@ -119,18 +119,27 @@ body {
   background-color: var(--tds-bg);
 }
 
-/* iOS standalone status bar: a fixed, opaque, full-width strip sitting exactly under the bar.
-   iOS 26+ samples the background of the fixed element at the top edge for the bar tint.
-   z-index sits above the app shell (header z-20, dock z-30) but below sheet backdrops (z-40+),
-   so open sheets still dim the status bar area. Height is 0 when the page is not drawn under the bar. */
+/* iOS standalone status bar: a fixed, opaque, full-width strip at the very top of the viewport.
+   iOS 26+/27 tints the bar from the topmost fixed/sticky element hit 4px below the top edge, and only
+   uses its background-color when it is more than 10px tall. With status-bar-style "default" the
+   safe-area inset is 0, so the strip keeps an 11px minimum (same colour as the header beneath it,
+   so it is invisible) — otherwise only the transparent app frame is hit and the bar keeps the
+   splash navy. z-index sits above the app shell (header z-20, dock z-30) but below sheet
+   backdrops (z-40+), so open sheets still dim the status bar area. */
 .status-bar-tint {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: env(safe-area-inset-top, 0px);
+  height: max(env(safe-area-inset-top, 0px), 11px);
   z-index: 35;
   pointer-events: none;
+  background-color: var(--tds-bg);
+}
+
+/* The outermost fixed app frame is also opaque, so that if iOS skips the pointer-events:none strip
+   when sampling, the next fixed element it reaches still carries the theme colour (not transparent). */
+.app-frame {
   background-color: var(--tds-bg);
 }
 
@@ -156,6 +165,10 @@ html.splash .status-bar-tint {
 
   .status-bar-tint {
     display: none;
+  }
+
+  .app-frame {
+    background-color: transparent;
   }
 }
 

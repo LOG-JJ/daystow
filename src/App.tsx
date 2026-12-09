@@ -46,8 +46,9 @@ export function App() {
   }, [state]);
 
   // Sync dark mode + splash classes (which drive root/status-bar-tint backgrounds in CSS)
-  // and the iOS standalone status bar colour. showSplash is a dep so the bar is re-sampled
-  // once the fading splash (itself a fixed, sampled element) is finally unmounted.
+  // and the iOS standalone status bar colour. showSplash / settingsOpen are deps so the bar is
+  // re-sampled once the fading splash or the settings backdrop (where the dark toggle lives) —
+  // both fixed elements iOS samples — is gone.
   useEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('dark', state.darkMode);
@@ -55,7 +56,7 @@ export function App() {
     syncStatusBarColor(
       splashThemeActive ? SPLASH_STATUS_COLOR : state.darkMode ? DARK_STATUS_COLOR : LIGHT_STATUS_COLOR
     );
-  }, [state.darkMode, splashThemeActive, showSplash]);
+  }, [state.darkMode, splashThemeActive, showSplash, settingsOpen]);
 
   const handleToggleDark = () => {
     const html = document.documentElement;
@@ -225,7 +226,7 @@ export function App() {
   const remainingShoppingCount = state.shopping.filter((s) => !s.done).length;
 
   return (
-    <div className="fixed inset-0 w-full h-full flex justify-center overflow-hidden">
+    <div className="app-frame fixed inset-0 w-full h-full flex justify-center overflow-hidden">
       {/* Opaque fixed strip under the iOS status bar: iOS 26+ samples its colour for the bar tint */}
       <div aria-hidden="true" className="status-bar-tint" />
 
