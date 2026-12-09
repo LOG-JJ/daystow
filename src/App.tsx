@@ -8,7 +8,7 @@ import { SettingsSheet } from './components/SettingsSheet';
 import { ShoppingTab } from './components/ShoppingTab';
 import { SpendingTab } from './components/SpendingTab';
 import { SplashScreen } from './components/SplashScreen';
-import { createInitialState, loadState, saveState } from './data/storage';
+import { loadState, saveState } from './data/storage';
 import type { DaystowState, PurchaseItem, ShoppingItem, TabId } from './types';
 import { formatWon, getTodayISO } from './utils/format';
 import { useTdsRipple } from './utils/useTdsRipple';
@@ -27,9 +27,6 @@ export function App() {
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [completeBanner, setCompleteBanner] = useState<{ title: string; sub: string } | null>(null);
-
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isStandalone, setIsStandalone] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -52,21 +49,6 @@ export function App() {
       }
     }
   }, [state.darkMode, showSplash]);
-
-  // Listen for PWA install prompt & standalone detection
-  useEffect(() => {
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
-    setIsStandalone(standalone);
-
-    const onBeforeInstall = (e: BeforeInstallPromptEvent) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -212,20 +194,6 @@ export function App() {
     });
   };
 
-  const handleInstallPWA = async () => {
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const res = await deferredPrompt.userChoice;
-      if (res.outcome === 'accepted') {
-        showToast('Daystow를 홈 화면에 설치했어요');
-      }
-      setDeferredPrompt(null);
-      setSettingsOpen(false);
-    } else {
-      showToast('브라우저 메뉴에서 [홈 화면에 추가]를 눌러보세요');
-    }
-  };
-
   const handleExportJSON = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -235,12 +203,6 @@ export function App() {
     a.click();
     URL.revokeObjectURL(url);
     showToast('백업 파일을 저장했어요');
-  };
-
-  const handleResetData = () => {
-    const fresh = createInitialState();
-    setState({ ...fresh, darkMode: state.darkMode });
-    showToast('샘플 데이터로 초기화했어요');
   };
 
   const remainingShoppingCount = state.shopping.filter((s) => !s.done).length;
@@ -357,10 +319,10 @@ export function App() {
           )}
         </main>
 
-        {/* TDS 4-Tab Bottom Navigation Bar */}
+        {/* TDS 4-Tab Bottom Navigation Bar — Symmetric padding & unclipped badge */}
         <nav
           aria-label="하단 내비게이션"
-          className="shrink-0 z-30 px-2 pt-1.5 pb-[max(14px,env(safe-area-inset-bottom))] border-t"
+          className="shrink-0 z-30 px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] border-t"
           style={{ backgroundColor: 'var(--tds-surface)', borderColor: 'var(--tds-grey200)' }}
         >
           <div className="grid grid-cols-4 items-center">
@@ -371,7 +333,7 @@ export function App() {
                   label: '홈',
                   icon: (
                     <svg className="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12.71 2.29a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 .71 1.71H4v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h1a1 1 0 0 0 .71-1.71l-9-9z" />
+                      <path d="M12.71 2.79a1 1 0 0 0-1.42 0l-8.5 8.5a1 1 0 0 0 .71 1.71H5v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V13h1.5a1 1 0 0 0 .71-1.71l-8.5-8.5z" />
                     </svg>
                   )
                 },
@@ -391,8 +353,8 @@ export function App() {
                   label: '소비',
                   icon: (
                     <svg className="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="4" width="18" height="18" rx="3" />
-                      <path d="M16 2v4M8 2v4M3 10h18" />
+                      <rect x="3" y="4" width="18" height="17" rx="3" />
+                      <path d="M16 2.5v3M8 2.5v3M3 9.5h18" />
                     </svg>
                   )
                 },
@@ -400,7 +362,7 @@ export function App() {
                   id: 'shopping',
                   label: '장보기',
                   icon: (
-                    <div className="relative">
+                    <div className="relative flex items-center justify-center">
                       <svg className="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
                         <rect x="9" y="3" width="6" height="4" rx="1" />
@@ -408,7 +370,7 @@ export function App() {
                       </svg>
                       {remainingShoppingCount > 0 && (
                         <span
-                          className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full tds-caption font-semibold tds-num flex items-center justify-center text-white"
+                          className="absolute -top-1 -right-2 min-w-[16px] h-[16px] px-1 rounded-full text-[11px] leading-none font-semibold tds-num flex items-center justify-center text-white"
                           style={{ backgroundColor: 'var(--tds-red500)' }}
                         >
                           {remainingShoppingCount}
@@ -425,12 +387,15 @@ export function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => handleSwitchTab(tab.id)}
-                  className={`tds-press min-h-[48px] rounded-[12px] flex flex-col items-center justify-center gap-0.5 tds-caption ${
+                  className={`tds-press h-[56px] w-full rounded-[14px] flex flex-col items-center justify-center gap-1 text-[12px] leading-[14px] tracking-[-0.005em] ${
                     active ? 'font-semibold' : 'font-medium'
                   }`}
                   style={{ color: active ? 'var(--tds-grey900)' : 'var(--tds-grey500)' }}
                 >
-                  <span key={active ? `${tab.id}-on` : tab.id} className={active ? 'tds-tab-active-anim inline-flex' : 'inline-flex'}>
+                  <span
+                    key={active ? `${tab.id}-on` : tab.id}
+                    className={`w-6 h-6 flex items-center justify-center ${active ? 'tds-tab-active-anim' : ''}`}
+                  >
                     {tab.icon}
                   </span>
                   <span>{tab.label}</span>
@@ -514,20 +479,10 @@ export function App() {
 
         <SettingsSheet
           open={settingsOpen}
-          budget={state.budget}
           darkMode={state.darkMode}
-          canInstallPWA={Boolean(deferredPrompt)}
-          isStandalone={isStandalone}
           onClose={() => setSettingsOpen(false)}
-          onUpdateBudget={(budget) => {
-            setState((prev) => ({ ...prev, budget }));
-            showToast(`월간 예산을 ${formatWon(budget)}으로 저장했어요`);
-          }}
           onToggleDark={() => setState((prev) => ({ ...prev, darkMode: !prev.darkMode }))}
-          onReplaySplash={() => setShowSplash(true)}
-          onInstallPWA={handleInstallPWA}
           onExportJSON={handleExportJSON}
-          onResetData={handleResetData}
         />
       </div>
     </div>
