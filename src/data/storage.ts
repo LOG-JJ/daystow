@@ -7,7 +7,6 @@ const SAMPLE_SHOP_IDS = new Set(['shop-1', 'shop-2', 'shop-3', 'shop-4']);
 
 export function createInitialState(): DaystowState {
   return {
-    budget: 200000,
     darkMode: false,
     pastMonths: [],
     purchases: [],
@@ -21,7 +20,6 @@ export function loadState(): DaystowState {
     if (rawV2) {
       const parsed = JSON.parse(rawV2) as Partial<DaystowState>;
       return {
-        budget: typeof parsed.budget === 'number' && parsed.budget > 0 ? parsed.budget : 200000,
         darkMode: Boolean(parsed.darkMode),
         purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
         shopping: Array.isArray(parsed.shopping) ? parsed.shopping : [],
@@ -34,7 +32,6 @@ export function loadState(): DaystowState {
     if (rawV1) {
       const parsed = JSON.parse(rawV1) as Partial<DaystowState>;
       const migrated: DaystowState = {
-        budget: typeof parsed.budget === 'number' && parsed.budget > 0 ? parsed.budget : 200000,
         darkMode: Boolean(parsed.darkMode),
         purchases: Array.isArray(parsed.purchases)
           ? parsed.purchases.filter((p) => !String(p.id).startsWith('seed-'))

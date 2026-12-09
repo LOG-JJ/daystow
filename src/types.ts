@@ -44,7 +44,6 @@ export interface MonthlySeed {
 }
 
 export interface DaystowState {
-  budget: number;
   darkMode: boolean;
   purchases: PurchaseItem[];
   shopping: ShoppingItem[];

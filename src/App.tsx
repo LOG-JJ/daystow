@@ -281,7 +281,6 @@ export function App() {
           {activeTab === 'home' && (
             <HomeTab
               purchases={state.purchases}
-              budget={state.budget}
               onOpenAdd={() => openNewRecord()}
               onRepurchase={(item) =>
                 openNewRecord({

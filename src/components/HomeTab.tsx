@@ -5,7 +5,6 @@ import { ItemIcon } from './Icons';
 
 interface HomeTabProps {
   purchases: PurchaseItem[];
-  budget: number;
   onOpenAdd: () => void;
   onRepurchase: (item: PurchaseItem) => void;
   onSelectItem: (item: PurchaseItem) => void;
@@ -14,7 +13,6 @@ interface HomeTabProps {
 
 export function HomeTab({
   purchases,
-  budget,
   onOpenAdd,
   onRepurchase,
   onSelectItem,
@@ -24,9 +22,8 @@ export function HomeTab({
   const currentMonthKey = getMonthKey(now.getFullYear(), now.getMonth() + 1);
   const currentMonthLabel = `${now.getMonth() + 1}월`;
 
-  const monthTotal = purchases
-    .filter((p) => p.date.startsWith(currentMonthKey))
-    .reduce((sum, p) => sum + p.price, 0);
+  const monthPurchases = purchases.filter((p) => p.date.startsWith(currentMonthKey));
+  const monthTotal = monthPurchases.reduce((sum, p) => sum + p.price, 0);
 
   const [displayTotal, setDisplayTotal] = useState(0);
 
@@ -47,10 +44,6 @@ export function HomeTab({
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, [monthTotal]);
-
-  const remain = Math.max(0, budget - monthTotal);
-  const over = monthTotal > budget ? monthTotal - budget : 0;
-  const pct = Math.min(100, Math.round((monthTotal / Math.max(1, budget)) * 100));
 
   const urgentItems = [...purchases]
     .map((item) => ({ item, daysLeft: getDaysLeft(item) }))
@@ -86,34 +79,18 @@ export function HomeTab({
         </div>
 
         <p className="mt-1.5 tds-t7 font-normal" style={{ color: 'var(--tds-grey600)' }}>
-          {over > 0 ? (
-            <>
-              이번 달 예산을{' '}
-              <span className="font-semibold tds-num" style={{ color: 'var(--tds-red500)' }}>
-                {formatWon(over)}
-              </span>{' '}
-              넘겼어요
-            </>
+          {monthPurchases.length === 0 ? (
+            '아직 이번 달 구매 기록이 없어요'
           ) : (
             <>
-              이번 달 예산이{' '}
+              이번 달에 총{' '}
               <span className="font-semibold tds-num" style={{ color: 'var(--tds-blue500)' }}>
-                {formatWon(remain)}
+                {monthPurchases.length}번
               </span>{' '}
-              남았어요
+              구매했어요
             </>
           )}
         </p>
-
-        <div className="mt-4 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--tds-grey100)' }}>
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${pct}%`,
-              backgroundColor: over > 0 ? 'var(--tds-red500)' : 'var(--tds-blue500)'
-            }}
-          />
-        </div>
 
         <button
           type="button"
