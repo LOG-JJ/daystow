@@ -47,7 +47,33 @@ export function getMonthKey(year: number, month1Based: number): string {
 
 export const CATEGORIES: Category[] = ['욕실·세탁', '주방', '식료품', '생활잡화'];
 
-export const STORES = ['쿠팡', '이마트', '마켓컬리', '다이소', '코스트코', '동네마트', '직접 입력'];
+export const STORES = [
+  '쿠팡',
+  '네이버쇼핑',
+  'G마켓',
+  '11번가',
+  '옥션',
+  'SSG닷컴',
+  '알리익스프레스',
+  '이마트',
+  '다이소',
+  '동네마트',
+  '직접 입력'
+];
+
+export const STORE_DESCRIPTIONS: Record<string, string> = {
+  쿠팡: '로켓배송 · 정기배송',
+  네이버쇼핑: '네이버플러스 · 오픈마켓',
+  G마켓: '스마일배송 · 오픈마켓',
+  '11번가': '슈팅배송 · 오픈마켓',
+  옥션: '오픈마켓',
+  SSG닷컴: '쓱배송 · 새벽배송',
+  알리익스프레스: '초저가 · 직구/국내배송',
+  이마트: '대형마트 · 오프라인',
+  다이소: '생활용품 균일가',
+  동네마트: '슈퍼 · 편의점',
+  '직접 입력': '목록에 없는 구매처'
+};
 
 export const CATEGORY_DEFAULT_ICON: Record<Category, ItemIconType> = {
   '욕실·세탁': 'detergent',

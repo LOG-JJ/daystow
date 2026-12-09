@@ -1,6 +1,6 @@
 import type { PurchaseItem } from '../types';
 import { formatFullDate, formatWon, getDaysLeft } from '../utils/format';
-import { ItemIcon } from './Icons';
+import { ItemIcon, StoreLogo } from './Icons';
 
 interface ItemDetailSheetProps {
   item: PurchaseItem | null;
@@ -37,9 +37,12 @@ export function ItemDetailSheet({ item, onClose, onDelete, onEdit, onRepurchase 
               <ItemIcon type={item.icon} className="w-7 h-7" />
             </div>
             <div className="min-w-0">
-              <span className="tds-t7 font-normal" style={{ color: 'var(--tds-grey600)' }}>
-                {item.category} · {item.store}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <StoreLogo store={item.store} className="w-4 h-4" />
+                <span className="tds-t7 font-normal" style={{ color: 'var(--tds-grey600)' }}>
+                  {item.category} · {item.store}
+                </span>
+              </div>
               <h3 className="tds-t4 font-bold mt-0.5 leading-snug" style={{ color: 'var(--tds-grey900)' }}>
                 {item.name}
               </h3>

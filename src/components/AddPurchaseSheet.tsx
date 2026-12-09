@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Category, ItemIconType, PurchaseItem } from '../types';
-import { CATEGORIES, CATEGORY_DEFAULT_ICON, STORES, formatWon, getTodayISO } from '../utils/format';
-import { ICON_CHOICES, ItemIcon } from './Icons';
+import { CATEGORIES, CATEGORY_DEFAULT_ICON, STORE_DESCRIPTIONS, STORES, formatWon, getTodayISO } from '../utils/format';
+import { ICON_CHOICES, ItemIcon, StoreLogo } from './Icons';
 import { TdsDateField } from './TdsDatePickerSheet';
 import { TdsSelectField, type SelectOption } from './TdsSelectSheet';
 
@@ -113,7 +113,10 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
 
   const storeOptions: SelectOption<string>[] = STORES.map((s) => ({
     value: s,
-    label: s
+    label: s,
+    description: STORE_DESCRIPTIONS[s],
+    leading: <StoreLogo store={s} className="w-9 h-9" />,
+    triggerLeading: <StoreLogo store={s} className="w-5 h-5" />
   }));
 
   const ctaText = () => {

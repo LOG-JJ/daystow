@@ -5,6 +5,7 @@ export interface SelectOption<T extends string> {
   label: string;
   description?: string;
   leading?: ReactNode;
+  triggerLeading?: ReactNode;
 }
 
 interface TdsSelectFieldProps<T extends string> {
@@ -49,7 +50,10 @@ export function TdsSelectField<T extends string>({
           color: 'var(--tds-grey900)'
         }}
       >
-        <span className="tds-t6 font-medium truncate">{selectedOpt?.label ?? value}</span>
+        <span className="flex items-center gap-2 min-w-0">
+          {selectedOpt?.triggerLeading}
+          <span className="tds-t6 font-medium truncate">{selectedOpt?.label ?? value}</span>
+        </span>
         <svg
           className="w-4 h-4 shrink-0 transition-transform duration-200"
           style={{

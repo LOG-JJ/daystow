@@ -113,3 +113,127 @@ export const ICON_CHOICES: { type: ItemIconType; label: string }[] = [
   { type: 'rice', label: '식료품' },
   { type: 'bag', label: '기타' }
 ];
+
+export function StoreLogo({ store, className = 'w-9 h-9' }: { store: string; className?: string }) {
+  switch (store) {
+    case '쿠팡':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#FFF3F2" />
+          {/* Coupang iconic C + 4-color accent dots */}
+          <path
+            d="M21.8 13.6a6.2 6.2 0 1 0 0 8.8"
+            fill="none"
+            stroke="#E52620"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+          <circle cx="24.2" cy="14" r="2" fill="#F5A623" />
+          <circle cx="26.4" cy="18" r="2" fill="#6CC24A" />
+          <circle cx="24.2" cy="22" r="2" fill="#29ABE2" />
+        </svg>
+      );
+    case '네이버쇼핑':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#03C75A" />
+          <path d="M11.5 11.2h4.2l4.6 6.7v-6.7h4.2v13.6h-4.2l-4.6-6.7v6.7h-4.2V11.2z" fill="#FFFFFF" />
+        </svg>
+      );
+    case 'G마켓':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#00C43B" />
+          <path
+            d="M24.2 14.2a7.2 7.2 0 1 0 1.2 4.3h-7.2v-2.9h10.2v2.4a10 10 0 0 1-10.2 8.2 9.8 9.8 0 1 1 8.5-14.6l-2.5 2.6z"
+            fill="#FFFFFF"
+            transform="scale(0.84) translate(3.4 3.4)"
+          />
+        </svg>
+      );
+    case '11번가':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#FF0038" />
+          <path d="M12 12.2h3.4v11.6H12V15.4h-2v-2.2l2-1zm8.4 0h3.4v11.6h-3.4V15.4h-2v-2.2l2-1z" fill="#FFFFFF" />
+        </svg>
+      );
+    case '옥션':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#E60012" />
+          <path
+            d="M18 9.8 25.4 25h-3.7l-1.4-3.1h-4.6L14.3 25h-3.7L18 9.8zm0 5.3-1.4 3.7h2.8L18 15.1z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+    case 'SSG닷컴':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#222222" />
+          <text
+            x="18"
+            y="21.5"
+            textAnchor="middle"
+            fill="#FFD43B"
+            fontSize="11.5"
+            fontWeight="800"
+            fontFamily="Inter, Pretendard, sans-serif"
+            letterSpacing="-0.04em"
+          >
+            SSG
+          </text>
+        </svg>
+      );
+    case '알리익스프레스':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#FF4747" />
+          {/* Shopping bag silhouette with Ali smile */}
+          <path d="M10.5 14h15l1 11.5a2 2 0 0 1-2 2.2h-13a2 2 0 0 1-2-2.2L10.5 14z" fill="#FFFFFF" />
+          <path d="M14 14v-2a4 4 0 0 1 8 0v2" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M14.5 19.5c1 1.8 6 1.8 7 0" fill="none" stroke="#FF4747" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      );
+    case '이마트':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#FFB81C" />
+          <path
+            d="M23.2 21.8a6.8 6.8 0 1 1 1.4-4.8h-9.4a3.2 3.2 0 0 0 5.6 1.9l2.4 2.9zm-8-6.4h5.6a2.9 2.9 0 0 0-5.6 0z"
+            fill="#191F28"
+          />
+        </svg>
+      );
+    case '다이소':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#E60012" />
+          <path
+            d="M20.4 10.5h3.2v14.8h-3v-1.5a4.8 4.8 0 0 1-3.8 1.8c-3 0-5.3-2.3-5.3-5.6s2.3-5.6 5.3-5.6a4.7 4.7 0 0 1 3.6 1.6v-5.5zm-3 6.8c-1.5 0-2.6 1.1-2.6 2.7s1.1 2.7 2.6 2.7 2.7-1.1 2.7-2.7-1.1-2.7-2.7-2.7z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+    case '동네마트':
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#E6F9F1" />
+          <path d="M9.5 15.5h17l-1.4-4.5H10.9l-1.4 4.5z" fill="#03B26C" />
+          <rect x="11" y="16.5" width="14" height="9" rx="1.5" fill="#FFFFFF" stroke="#03B26C" strokeWidth="1.6" />
+          <rect x="16" y="20" width="4" height="5.5" rx="1" fill="#03B26C" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 36 36" className={`${className} shrink-0`} aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="#EEF2F6" />
+          <path
+            d="M12 24h2.5l8.8-8.8-2.5-2.5L12 21.5V24zm11.9-10.2-2.5-2.5 1.3-1.3a1.2 1.2 0 0 1 1.7 0l.8.8a1.2 1.2 0 0 1 0 1.7l-1.3 1.3z"
+            fill="#6B7684"
+          />
+        </svg>
+      );
+  }
+}

@@ -62,7 +62,7 @@ export function createInitialState(): DaystowState {
         category: '주방',
         price: 7900,
         date: addDaysISO(today, -29),
-        store: '마켓컬리',
+        store: '네이버쇼핑',
         qty: 1,
         cycleDays: 35,
         icon: 'dish'
@@ -73,7 +73,7 @@ export function createInitialState(): DaystowState {
         category: '식료품',
         price: 24500,
         date: addDaysISO(today, -3),
-        store: '마켓컬리',
+        store: 'G마켓',
         qty: 1,
         cycleDays: 30,
         icon: 'rice'
@@ -106,7 +106,7 @@ export function createInitialState(): DaystowState {
         category: '생활잡화',
         price: 15800,
         date: addDaysISO(today, -56),
-        store: '코스트코',
+        store: '11번가',
         qty: 1,
         cycleDays: 60,
         icon: 'toothpaste'
