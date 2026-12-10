@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { ShoppingItem } from '../types';
-import { formatWon } from '../utils/format';
 
 interface ShoppingTabProps {
   items: ShoppingItem[];
@@ -13,8 +12,7 @@ interface ShoppingTabProps {
 export function ShoppingTab({ items, onAdd, onToggle, onRemove, onConvertToPurchase }: ShoppingTabProps) {
   const [text, setText] = useState('');
 
-  const remaining = items.filter((i) => !i.done);
-  const estTotal = remaining.reduce((sum, i) => sum + i.estPrice, 0);
+  const remainingCount = items.filter((item) => !item.done).length;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,10 +29,7 @@ export function ShoppingTab({ items, onAdd, onToggle, onRemove, onConvertToPurch
           장보기 메모
         </h1>
         <p className="tds-t7 font-normal mt-1" style={{ color: 'var(--tds-grey600)' }}>
-          남은 {remaining.length}개 · 예상 금액{' '}
-          <span className="font-semibold tds-num" style={{ color: 'var(--tds-grey900)' }}>
-            {formatWon(estTotal)}
-          </span>
+          남은 {remainingCount}개
         </p>
 
         <form onSubmit={handleSubmit} className="mt-4 flex gap-2">
@@ -102,7 +97,7 @@ export function ShoppingTab({ items, onAdd, onToggle, onRemove, onConvertToPurch
                       {item.name}
                     </p>
                     <p className="tds-t7 font-normal" style={{ color: 'var(--tds-grey600)' }}>
-                      {item.hint} · <span className="tds-num">{formatWon(item.estPrice)}</span>
+                      {item.hint}
                     </p>
                   </div>
                 </button>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddPurchaseSheet, type PurchaseDraft } from './components/AddPurchaseSheet';
+import { BottomDock } from './components/BottomDock';
 import { HomeTab } from './components/HomeTab';
 import { DaystowMark } from './components/Icons';
 import { ItemDetailSheet } from './components/ItemDetailSheet';
@@ -150,7 +151,6 @@ export function App() {
             id: `shop-${Date.now()}`,
             name: target.name,
             category: target.category,
-            estPrice: target.price,
             icon: target.icon,
             hint: '다 써서 담았어요',
             done: false
@@ -175,7 +175,6 @@ export function App() {
           id: `shop-${Date.now()}`,
           name,
           category: '생활잡화',
-          estPrice: 10000,
           icon: 'bag',
           hint: '직접 적었어요',
           done: false
@@ -204,7 +203,6 @@ export function App() {
     openNewRecord({
       name: item.name,
       category: item.category,
-      price: item.estPrice,
       date: getTodayISO(),
       cycleDays: 30,
       icon: item.icon,
@@ -298,7 +296,7 @@ export function App() {
         <main
           ref={scrollRef}
           onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}
-          className="tds-scroll flex-1 overflow-y-auto px-4 pt-1 pb-[calc(98px+env(safe-area-inset-bottom))]"
+          className="tds-scroll flex-1 overflow-y-auto px-4 pt-1 pb-[calc(90px+max(12px,env(safe-area-inset-bottom)))]"
         >
           {activeTab === 'home' && (
             <HomeTab
@@ -347,109 +345,13 @@ export function App() {
           )}
         </main>
 
-        {/* iOS-Style Floating Translucent Glass Dock */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[max(12px,calc(env(safe-area-inset-bottom)-14px))] flex justify-center">
-          <nav
-            aria-label="하단 내비게이션"
-            className="tds-floating-dock pointer-events-auto w-full rounded-full p-1.5"
-          >
-            <div className="relative grid grid-cols-4 items-center">
-              {/* Smooth Sliding Active Glass Capsule */}
-              <div
-                aria-hidden="true"
-                className="tds-dock-indicator pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full"
-                style={{
-                  transform: `translateX(${
-                    (['home', 'pantry', 'spending', 'shopping'] as TabId[]).indexOf(activeTab) * 100
-                  }%)`
-                }}
-              />
-
-              {(
-                [
-                  {
-                    id: 'home',
-                    label: '홈',
-                    icon: (
-                      <svg className="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12.71 2.79a1 1 0 0 0-1.42 0l-8.5 8.5a1 1 0 0 0 .71 1.71H5v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V13h1.5a1 1 0 0 0 .71-1.71l-8.5-8.5z" />
-                      </svg>
-                    )
-                  },
-                  {
-                    id: 'pantry',
-                    label: '보관함',
-                    icon: (
-                      <svg className="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="4" width="18" height="7" rx="2" />
-                        <rect x="3" y="13" width="18" height="7" rx="2" />
-                        <path d="M10 7.5h4M10 16.5h4" />
-                      </svg>
-                    )
-                  },
-                  {
-                    id: 'spending',
-                    label: '소비',
-                    icon: (
-                      <svg className="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="4" width="18" height="17" rx="3" />
-                        <path d="M16 2.5v3M8 2.5v3M3 9.5h18" />
-                      </svg>
-                    )
-                  },
-                  {
-                    id: 'shopping',
-                    label: '장보기',
-                    icon: (
-                      <div className="relative flex items-center justify-center">
-                        <svg className="w-[21px] h-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-                          <rect x="9" y="3" width="6" height="4" rx="1" />
-                          <path d="m9 14 2 2 4-4" />
-                        </svg>
-                        {remainingShoppingCount > 0 && (
-                          <span
-                            className="absolute -top-1 -right-2 min-w-[16px] h-[16px] px-1 rounded-full text-[11px] leading-none font-semibold tds-num flex items-center justify-center text-white"
-                            style={{ backgroundColor: 'var(--tds-red500)' }}
-                          >
-                            {remainingShoppingCount}
-                          </span>
-                        )}
-                      </div>
-                    )
-                  }
-                ] as { id: TabId; label: string; icon: React.ReactNode }[]
-              ).map((tab) => {
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => handleSwitchTab(tab.id)}
-                    className={`tds-press relative z-10 h-[52px] w-full rounded-full flex flex-col items-center justify-center gap-0.5 text-[11.5px] leading-[14px] tracking-[-0.005em] ${
-                      active ? 'font-semibold' : 'font-medium'
-                    }`}
-                    style={{ color: active ? 'var(--tds-grey900)' : 'var(--tds-grey600)' }}
-                  >
-                    <span
-                      key={active ? `${tab.id}-on` : tab.id}
-                      className={`w-6 h-6 flex items-center justify-center ${active ? 'tds-tab-active-anim' : ''}`}
-                    >
-                      {tab.icon}
-                    </span>
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-        </div>
+        <BottomDock activeTab={activeTab} shoppingCount={remainingShoppingCount} onSelect={handleSwitchTab} />
 
         {/* TDS Floating Bottom Toast */}
         {toastMsg && (
           <div
             role="status"
-            className="tds-toast-anim fixed bottom-[92px] left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg whitespace-nowrap"
+            className="tds-toast-anim pointer-events-none fixed bottom-[calc(78px+max(12px,env(safe-area-inset-bottom)))] left-1/2 z-50 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg whitespace-nowrap"
             style={{ backgroundColor: 'var(--tds-toast-bg)', color: 'var(--tds-toast-text)' }}
           >
             <span

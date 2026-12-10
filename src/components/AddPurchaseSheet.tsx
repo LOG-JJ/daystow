@@ -275,8 +275,8 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
                     id="ds-price"
                     type="number"
                     inputMode="numeric"
-                    min="0"
-                    step="100"
+                    min="1"
+                    step="1"
                     value={priceStr}
                     onChange={(e) => setPriceStr(e.target.value)}
                     onBlur={() => setTouched(true)}
@@ -307,8 +307,8 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
             {/* Custom TDS Dropdowns: Category & Store */}
             <div className="grid grid-cols-2 gap-3">
               <TdsSelectField
-                label="대분류"
-                sheetTitle="대분류 선택"
+                label="카테고리"
+                sheetTitle="카테고리 선택"
                 value={category}
                 options={categoryOptions}
                 open={catPickerOpen}
@@ -349,12 +349,11 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
               </div>
             )}
 
-            {/* Subcategory icons */}
-            <div role="group" aria-labelledby="purchase-subcategory-label">
-              <p id="purchase-subcategory-label" className="tds-t7 font-medium mb-1" style={{ color: 'var(--tds-grey700)' }}>
-                소분류
+            <div role="group" aria-labelledby="purchase-icon-label">
+              <p id="purchase-icon-label" className="tds-t7 font-medium mb-2" style={{ color: 'var(--tds-grey700)' }}>
+                아이콘 선택
               </p>
-              <div className="flex gap-2 overflow-x-auto tds-scroll py-1.5 px-0.5 -mx-0.5">
+              <div className="grid grid-cols-4 gap-2">
                 {CATEGORY_ICON_CHOICES[category].map((choice) => {
                   const selected = icon === choice.type;
                   return (
@@ -363,9 +362,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setIcon(choice.type)}
-                      className={`tds-press shrink-0 flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] min-w-[58px] transition-all ${
-                        selected ? 'tds-pop' : ''
-                      }`}
+                      className="tds-press flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] px-0.5 py-2"
                       style={{
                         backgroundColor: selected ? 'var(--tds-blue50)' : 'var(--tds-grey100)',
                         boxShadow: selected ? 'inset 0 0 0 1.5px var(--tds-blue500)' : 'inset 0 0 0 1.5px transparent'
@@ -373,7 +370,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
                     >
                       <ItemIcon type={choice.type} className="w-6 h-6" />
                       <span
-                        className={`tds-caption ${selected ? 'font-semibold' : 'font-medium'}`}
+                        className={`text-center text-[11.5px] leading-[14px] ${selected ? 'font-semibold' : 'font-medium'}`}
                         style={{ color: selected ? 'var(--tds-blue500)' : 'var(--tds-grey600)' }}
                       >
                         {choice.label}

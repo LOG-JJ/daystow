@@ -10,7 +10,29 @@ export type ItemIconType =
   | 'sponge'
   | 'toothpaste'
   | 'towel'
-  | 'bag';
+  | 'bag'
+  | 'shampoo'
+  | 'handSoap'
+  | 'toothbrush'
+  | 'bathTowel'
+  | 'paperTowel'
+  | 'zipBag'
+  | 'gloves'
+  | 'foodWrap'
+  | 'paperCup'
+  | 'utensils'
+  | 'milk'
+  | 'coffee'
+  | 'eggs'
+  | 'noodles'
+  | 'frozenFood'
+  | 'seasoning'
+  | 'battery'
+  | 'trashBag'
+  | 'cleaner'
+  | 'airFreshener'
+  | 'petSupplies'
+  | 'stationery';
 
 export type TabId = 'home' | 'pantry' | 'spending' | 'shopping';
 
@@ -31,7 +53,6 @@ export interface ShoppingItem {
   id: string;
   name: string;
   category: Category;
-  estPrice: number;
   icon: ItemIconType;
   hint: string;
   done: boolean;
