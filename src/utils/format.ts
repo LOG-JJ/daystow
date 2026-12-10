@@ -75,12 +75,33 @@ export const STORE_DESCRIPTIONS: Record<string, string> = {
   '직접 입력': '목록에 없는 구매처'
 };
 
-export const CATEGORY_DEFAULT_ICON: Record<Category, ItemIconType> = {
-  '욕실·세탁': 'detergent',
-  주방: 'dish',
-  식료품: 'water',
-  생활잡화: 'toothpaste'
+type IconChoice = { type: ItemIconType; label: string };
+
+export const CATEGORY_ICON_CHOICES: Record<Category, readonly [IconChoice, ...IconChoice[]]> = {
+  '욕실·세탁': [
+    { type: 'detergent', label: '세탁세제' },
+    { type: 'tissue', label: '화장지' },
+    { type: 'toothpaste', label: '치약' },
+    { type: 'softener', label: '유연제' }
+  ],
+  주방: [
+    { type: 'dish', label: '주방세제' },
+    { type: 'sponge', label: '수세미' }
+  ],
+  식료품: [
+    { type: 'water', label: '생수' },
+    { type: 'rice', label: '쌀' }
+  ],
+  생활잡화: [
+    { type: 'bag', label: '기타' },
+    { type: 'towel', label: '물티슈' }
+  ]
 };
+
+export function getCategoryIcon(category: Category, icon?: ItemIconType): ItemIconType {
+  const choices = CATEGORY_ICON_CHOICES[category];
+  return choices.find((choice) => choice.type === icon)?.type ?? choices[0].type;
+}
 
 export const CATEGORY_BAR_COLORS: Record<Category, string> = {
   '욕실·세탁': '#3182F6',

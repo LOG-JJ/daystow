@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Category, ItemIconType, PurchaseItem } from '../types';
-import { CATEGORIES, CATEGORY_DEFAULT_ICON, STORE_DESCRIPTIONS, STORES, formatWon, getTodayISO } from '../utils/format';
-import { ICON_CHOICES, ItemIcon, StoreLogo } from './Icons';
+import { CATEGORIES, CATEGORY_ICON_CHOICES, STORE_DESCRIPTIONS, STORES, formatWon, getCategoryIcon, getTodayISO } from '../utils/format';
+import { ItemIcon, StoreLogo } from './Icons';
 import { TdsDateField } from './TdsDatePickerSheet';
 import { TdsSelectField, type SelectOption } from './TdsSelectSheet';
 
@@ -40,17 +40,19 @@ const CATEGORY_DESCRIPTIONS: Record<Category, string> = {
   생활잡화: '물티슈, 건전지, 청소용품 등'
 };
 
+const DEFAULT_CATEGORY: Category = '욕실·세탁';
+
 export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPurchaseSheetProps) {
   const [name, setName] = useState('');
   const [priceStr, setPriceStr] = useState('');
   const [date, setDate] = useState(getTodayISO());
-  const [category, setCategory] = useState<Category>('욕실·세탁');
+  const [category, setCategory] = useState<Category>(DEFAULT_CATEGORY);
   const [store, setStore] = useState('쿠팡');
   const [customStore, setCustomStore] = useState('');
   const [qty, setQty] = useState(1);
   const [qtyPulse, setQtyPulse] = useState(0);
   const [cycleDays, setCycleDays] = useState(30);
-  const [icon, setIcon] = useState<ItemIconType>('detergent');
+  const [icon, setIcon] = useState(() => getCategoryIcon(DEFAULT_CATEGORY));
   const [memo, setMemo] = useState('');
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -63,7 +65,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
   useEffect(() => {
     if (!open) return;
     const d = initialDraft;
-    const cat = d?.category ?? '욕실·세탁';
+    const cat = d?.category ?? DEFAULT_CATEGORY;
     setName(d?.name ?? '');
     setPriceStr(d?.price && d.price > 0 ? String(d.price) : '');
     setDate(d?.date ?? getTodayISO());
@@ -77,7 +79,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
     }
     setQty(d?.qty ?? 1);
     setCycleDays(d?.cycleDays ?? 30);
-    setIcon(d?.icon ?? CATEGORY_DEFAULT_ICON[cat]);
+    setIcon(getCategoryIcon(cat, d?.icon));
     setMemo(d?.memo ?? '');
     setTouched(false);
     setSubmitting(false);
@@ -106,7 +108,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
         className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
         style={{ backgroundColor: 'var(--tds-grey100)' }}
       >
-        <ItemIcon type={CATEGORY_DEFAULT_ICON[c]} className="w-5 h-5" />
+        <ItemIcon type={getCategoryIcon(c)} className="w-5 h-5" />
       </div>
     )
   }));
@@ -213,7 +215,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
                         setCategory(p.category);
                         setPriceStr(String(p.price));
                         setCycleDays(p.cycleDays);
-                        setIcon(p.icon);
+                        setIcon(getCategoryIcon(p.category, p.icon));
                       }}
                       className="tds-press min-h-[36px] px-3.5 rounded-full tds-t7 font-medium"
                       style={{ backgroundColor: 'var(--tds-grey100)', color: 'var(--tds-grey700)' }}
@@ -305,15 +307,15 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
             {/* Custom TDS Dropdowns: Category & Store */}
             <div className="grid grid-cols-2 gap-3">
               <TdsSelectField
-                label="카테고리"
-                sheetTitle="카테고리 선택"
+                label="대분류"
+                sheetTitle="대분류 선택"
                 value={category}
                 options={categoryOptions}
                 open={catPickerOpen}
                 onOpenChange={setCatPickerOpen}
                 onChange={(next) => {
                   setCategory(next);
-                  if (!isEdit) setIcon(CATEGORY_DEFAULT_ICON[next]);
+                  setIcon((current) => getCategoryIcon(next, current));
                 }}
               />
 
@@ -347,18 +349,19 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
               </div>
             )}
 
-            {/* Icon Selector — Fixed top/edge clipping via inset box-shadow + py-1.5 padding */}
-            <div>
-              <p className="tds-t7 font-medium mb-1" style={{ color: 'var(--tds-grey700)' }}>
-                아이콘 선택
+            {/* Subcategory icons */}
+            <div role="group" aria-labelledby="purchase-subcategory-label">
+              <p id="purchase-subcategory-label" className="tds-t7 font-medium mb-1" style={{ color: 'var(--tds-grey700)' }}>
+                소분류
               </p>
               <div className="flex gap-2 overflow-x-auto tds-scroll py-1.5 px-0.5 -mx-0.5">
-                {ICON_CHOICES.map((choice) => {
+                {CATEGORY_ICON_CHOICES[category].map((choice) => {
                   const selected = icon === choice.type;
                   return (
                     <button
                       key={choice.type}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setIcon(choice.type)}
                       className={`tds-press shrink-0 flex flex-col items-center gap-1 py-2.5 px-2 rounded-[14px] min-w-[58px] transition-all ${
                         selected ? 'tds-pop' : ''

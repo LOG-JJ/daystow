@@ -101,19 +101,6 @@ export function ItemIcon({ type, className = 'w-6 h-6' }: { type: ItemIconType; 
   }
 }
 
-export const ICON_CHOICES: { type: ItemIconType; label: string }[] = [
-  { type: 'tissue', label: '화장지' },
-  { type: 'detergent', label: '세제' },
-  { type: 'water', label: '생수' },
-  { type: 'dish', label: '주방' },
-  { type: 'toothpaste', label: '욕실' },
-  { type: 'softener', label: '유연제' },
-  { type: 'towel', label: '티슈' },
-  { type: 'sponge', label: '수세미' },
-  { type: 'rice', label: '식료품' },
-  { type: 'bag', label: '기타' }
-];
-
 const STORE_IMAGE_MAP: Record<string, string> = {
   쿠팡: '/stores/coupang.jpg',
   네이버쇼핑: '/stores/naver.jpg',
