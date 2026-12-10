@@ -20,6 +20,19 @@ import {
 } from './utils/statusBar';
 import { useTdsRipple } from './utils/useTdsRipple';
 
+const DEPLETED_SHOPPING_HINT = '다 써서 담았어요';
+
+function removeDepletedShoppingItems(shopping: ShoppingItem[], purchase: PurchaseItem) {
+  return shopping.filter((item) => {
+    if (item.depletedPurchaseId !== undefined) return item.depletedPurchaseId !== purchase.id;
+
+    // Older automatic entries only stored the hint and the item's details.
+    const matchesLegacyEntry = item.hint === DEPLETED_SHOPPING_HINT &&
+      item.name === purchase.name && item.category === purchase.category && item.icon === purchase.icon;
+    return !matchesLegacyEntry;
+  });
+}
+
 export function App() {
   useTdsRipple();
   const [state, setState] = useState<DaystowState>(() => loadState());
@@ -108,11 +121,15 @@ export function App() {
         ? prev.purchases.map((p) => (p.id === editId ? { ...itemData, id: editId } : p))
         : [{ ...itemData, id: `p-${Date.now()}` }, ...prev.purchases];
 
-      const nextShopping = fromShoppingId
+      let shopping = fromShoppingId
         ? prev.shopping.filter((s) => s.id !== fromShoppingId)
         : prev.shopping;
+      const editedPurchase = editId ? prev.purchases.find((p) => p.id === editId) : undefined;
+      if (editedPurchase?.qty === 0 && itemData.qty > 0) {
+        shopping = removeDepletedShoppingItems(shopping, editedPurchase);
+      }
 
-      return { ...prev, purchases: nextPurchases, shopping: nextShopping };
+      return { ...prev, purchases: nextPurchases, shopping };
     });
 
     if (editId) {
@@ -136,22 +153,26 @@ export function App() {
   };
 
   const handleStepQty = (id: string, delta: number) => {
-    const target = state.purchases.find((p) => p.id === id);
-    if (!target) return;
-    const nextQty = Math.max(0, target.qty + delta);
+    const shoppingId = `shop-${Date.now()}-${id}`;
 
     setState((prev) => {
+      const target = prev.purchases.find((p) => p.id === id);
+      if (!target) return prev;
+      const nextQty = Math.max(0, target.qty + delta);
       const purchases = prev.purchases.map((p) => (p.id === id ? { ...p, qty: nextQty } : p));
       let shopping = prev.shopping;
 
-      if (nextQty === 0 && !prev.shopping.some((s) => s.name === target.name && !s.done)) {
+      if (target.qty === 0 && nextQty > 0) {
+        shopping = removeDepletedShoppingItems(shopping, target);
+      } else if (nextQty === 0 && !prev.shopping.some((s) => s.name === target.name && !s.done)) {
         shopping = [
           {
-            id: `shop-${Date.now()}`,
+            id: shoppingId,
+            depletedPurchaseId: target.id,
             name: target.name,
             category: target.category,
             icon: target.icon,
-            hint: '다 써서 담았어요',
+            hint: DEPLETED_SHOPPING_HINT,
             done: false
           },
           ...prev.shopping
@@ -161,7 +182,7 @@ export function App() {
       return { ...prev, purchases, shopping };
     });
 
-    if (nextQty === 0) {
+    if (state.purchases.some((p) => p.id === id && p.qty + delta <= 0)) {
       showToast('다 썼어요. 장보기 메모에 담아뒀어요');
     }
   };

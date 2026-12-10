@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useSheetDismiss } from './useSheetDismiss';
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -27,6 +28,7 @@ export function TdsSelectField<T extends string>({
   onChange,
   sheetTitle
 }: TdsSelectFieldProps<T>) {
+  const { backdropProps, panelProps, dismiss } = useSheetDismiss(open, () => onOpenChange(false));
   const selectedOpt = options.find((o) => o.value === value);
 
   return (
@@ -74,13 +76,11 @@ export function TdsSelectField<T extends string>({
       {/* TDS Option Bottom Sheet Popup */}
       {open && (
         <div
+          {...backdropProps}
           className="tds-backdrop fixed inset-0 z-50 flex items-end justify-center"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onOpenChange(false);
-          }}
         >
           <div
+            {...panelProps}
             role="listbox"
             aria-label={sheetTitle}
             className="tds-sheet-panel w-full max-w-[430px] rounded-t-[26px] pt-3 pb-[max(24px,env(safe-area-inset-bottom))] px-6 max-h-[70dvh] flex flex-col"
@@ -92,7 +92,7 @@ export function TdsSelectField<T extends string>({
               <h3 className="tds-t4 font-bold">{sheetTitle}</h3>
               <button
                 type="button"
-                onClick={() => onOpenChange(false)}
+                onClick={dismiss}
                 aria-label="닫기"
                 className="tds-press w-11 h-11 -mr-2.5 rounded-full flex items-center justify-center"
                 style={{ color: 'var(--tds-grey600)' }}
@@ -103,7 +103,7 @@ export function TdsSelectField<T extends string>({
               </button>
             </div>
 
-            <div className="tds-scroll overflow-y-auto -mx-2 space-y-0.5">
+            <div className="tds-scroll overflow-y-auto overscroll-y-none -mx-2 space-y-0.5">
               {options.map((opt) => {
                 const isSelected = opt.value === value;
                 return (

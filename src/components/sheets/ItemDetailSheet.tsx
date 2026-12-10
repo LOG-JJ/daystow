@@ -1,6 +1,7 @@
 import type { PurchaseItem } from '../../types';
 import { formatFullDate, formatWon, getDaysLeft } from '../../utils/format';
 import { ItemIcon, StoreLogo } from '../ui/Icons';
+import { useSheetDismiss } from '../ui/useSheetDismiss';
 
 interface ItemDetailSheetProps {
   item: PurchaseItem | null;
@@ -11,19 +12,18 @@ interface ItemDetailSheetProps {
 }
 
 export function ItemDetailSheet({ item, onClose, onDelete, onEdit, onRepurchase }: ItemDetailSheetProps) {
+  const { backdropProps, panelProps, dismiss } = useSheetDismiss(Boolean(item), onClose);
   if (!item) return null;
 
   const daysLeft = getDaysLeft(item);
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      {...backdropProps}
+      className="tds-backdrop fixed inset-0 z-40 flex items-end justify-center"
     >
       <div
+        {...panelProps}
         role="dialog"
         aria-modal="true"
         className="tds-sheet-panel w-full max-w-[430px] rounded-t-[26px] pt-3 pb-[max(24px,env(safe-area-inset-bottom))] px-6"
@@ -51,7 +51,7 @@ export function ItemDetailSheet({ item, onClose, onDelete, onEdit, onRepurchase 
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
             aria-label="닫기"
             className="tds-press w-11 h-11 -mr-2.5 -mt-1.5 rounded-full flex items-center justify-center shrink-0"
             style={{ color: 'var(--tds-grey600)' }}

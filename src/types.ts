@@ -51,6 +51,7 @@ export interface PurchaseItem {
 
 export interface ShoppingItem {
   id: string;
+  depletedPurchaseId?: string;
   name: string;
   category: Category;
   icon: ItemIconType;

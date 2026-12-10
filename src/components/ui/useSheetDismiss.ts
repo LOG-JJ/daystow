@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 
 const DRAG_SLOP = 6;
 const DISMISS_DISTANCE = 96;
@@ -6,55 +6,70 @@ const FLICK_DISTANCE = 32;
 const FLICK_VELOCITY = 0.65;
 const DISMISS_FALLBACK_MS = 250;
 
-export function usePurchaseSheetDismiss(open: boolean, canDrag: boolean, onClose: () => void) {
+export function useSheetDismiss(open: boolean, onClose: () => void, disabled = false) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
   const [closing, setClosing] = useState(false);
 
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useLayoutEffect(() => {
+    if (!open) setClosing(false);
+  }, [open]);
+
   const dismiss = useCallback(() => {
-    if (closing) return;
+    const backdrop = backdropRef.current;
+    const panel = panelRef.current;
+    if (disabled || closing || !backdrop || !panel) return;
     const focused = document.activeElement;
-    if (focused instanceof HTMLElement && panelRef.current?.contains(focused)) focused.blur();
+    if (focused instanceof HTMLElement && panel.contains(focused)) focused.blur();
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onClose();
-    } else {
-      setClosing(true);
+      onCloseRef.current();
+      return;
     }
-  }, [closing, onClose]);
+
+    // The calendar is centered on larger screens, so its exit can travel farther than its height.
+    const distance = backdrop.clientHeight - panel.offsetTop;
+    backdrop.style.setProperty('--sheet-exit-offset', `${Math.max(panel.offsetHeight, distance)}px`);
+    setClosing(true);
+  }, [closing, disabled]);
 
   useEffect(() => {
-    if (!closing) return;
-    const finish = () => {
-      setClosing(false);
-      onClose();
-    };
+    if (!open || !closing) return;
     const panel = panelRef.current;
+    const finish = () => {
+      cleanup();
+      setClosing(false);
+      onCloseRef.current();
+    };
     const handleTransitionEnd = (event: TransitionEvent) => {
       if (event.target === panel && event.propertyName === 'translate') finish();
     };
     panel?.addEventListener('transitionend', handleTransitionEnd);
     const timeout = window.setTimeout(finish, DISMISS_FALLBACK_MS);
-    return () => {
+    const cleanup = () => {
       panel?.removeEventListener('transitionend', handleTransitionEnd);
       window.clearTimeout(timeout);
     };
-  }, [closing, onClose]);
+    return cleanup;
+  }, [open, closing]);
 
   useEffect(() => {
     const backdrop = backdropRef.current;
     const panel = panelRef.current;
-    const scroll = scrollRef.current;
-    if (!open || !canDrag || closing || !backdrop || !panel || !scroll) return;
+    if (!open || disabled || closing || !backdrop || !panel) return;
 
     let gesture: { x: number; y: number; height: number; lastY: number; lastTime: number; velocity: number } | null = null;
 
     const resetDrag = () => {
       gesture = null;
       delete backdrop.dataset.dragging;
-      backdrop.style.removeProperty('--purchase-drag-offset');
-      backdrop.style.removeProperty('--purchase-scrim-opacity');
+      backdrop.style.removeProperty('--sheet-drag-offset');
+      backdrop.style.removeProperty('--sheet-scrim-opacity');
     };
 
     const startDrag = (event: TouchEvent) => {
@@ -63,9 +78,11 @@ export function usePurchaseSheetDismiss(open: boolean, canDrag: boolean, onClose
         return;
       }
       const target = event.target;
-      if (!(target instanceof Element) || target.closest('input, textarea, select, [contenteditable]')) return;
-      // Let a swipe that starts inside a scrolled form finish as a native scroll.
-      if (scroll.contains(target) && scroll.scrollTop > 1) return;
+      if (!(target instanceof Element) || target.closest('.tds-backdrop') !== backdrop) return;
+      if (target.closest('input, textarea, select, [contenteditable]')) return;
+      // Let a swipe that starts inside scrolled content finish as a native scroll.
+      const scroll = target.closest('.tds-scroll');
+      if (scroll && panel.contains(scroll) && scroll.scrollTop > 1) return;
       const { clientX, clientY } = event.touches[0];
       gesture = { x: clientX, y: clientY, height: panel.offsetHeight, lastY: clientY, lastTime: event.timeStamp, velocity: 0 };
     };
@@ -94,8 +111,8 @@ export function usePurchaseSheetDismiss(open: boolean, canDrag: boolean, onClose
       gesture.lastY = touch.clientY;
       gesture.lastTime = event.timeStamp;
       const offset = Math.max(0, distance);
-      backdrop.style.setProperty('--purchase-drag-offset', `${offset}px`);
-      backdrop.style.setProperty('--purchase-scrim-opacity', String(Math.max(0, 1 - offset / gesture.height)));
+      backdrop.style.setProperty('--sheet-drag-offset', `${offset}px`);
+      backdrop.style.setProperty('--sheet-scrim-opacity', String(Math.max(0, 1 - offset / gesture.height)));
     };
 
     const endDrag = (event: TouchEvent) => {
@@ -122,7 +139,18 @@ export function usePurchaseSheetDismiss(open: boolean, canDrag: boolean, onClose
       panel.removeEventListener('touchend', endDrag);
       panel.removeEventListener('touchcancel', resetDrag);
     };
-  }, [open, canDrag, closing, dismiss]);
+  }, [open, disabled, closing, dismiss]);
 
-  return { backdropRef, panelRef, scrollRef, closing, dismiss };
+  return {
+    backdropProps: {
+      ref: backdropRef,
+      'data-closing': closing || undefined,
+      onClick: (event: MouseEvent<HTMLDivElement>) => {
+        if (event.target === event.currentTarget) dismiss();
+      }
+    },
+    panelProps: { ref: panelRef, inert: closing },
+    closing,
+    dismiss
+  };
 }

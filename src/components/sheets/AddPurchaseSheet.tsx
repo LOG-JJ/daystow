@@ -5,7 +5,7 @@ import { formatWon, getTodayISO } from '../../utils/format';
 import { ItemIcon, StoreLogo } from '../ui/Icons';
 import { TdsDateField } from '../ui/TdsDatePickerSheet';
 import { TdsSelectField, type SelectOption } from '../ui/TdsSelectSheet';
-import { usePurchaseSheetDismiss } from './usePurchaseSheetDismiss';
+import { useSheetDismiss } from '../ui/useSheetDismiss';
 
 export interface PurchaseDraft {
   id?: string;
@@ -67,11 +67,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [catPickerOpen, setCatPickerOpen] = useState(false);
   const [storePickerOpen, setStorePickerOpen] = useState(false);
-  const { backdropRef, panelRef, scrollRef, closing, dismiss } = usePurchaseSheetDismiss(
-    open,
-    !submitting && !datePickerOpen && !catPickerOpen && !storePickerOpen,
-    onClose
-  );
+  const { backdropProps, panelProps, closing, dismiss } = useSheetDismiss(open, onClose, submitting);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -192,20 +188,15 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
 
   return (
     <div
-      ref={backdropRef}
-      data-closing={closing || undefined}
-      className="purchase-sheet-backdrop tds-backdrop fixed inset-0 z-40 flex items-end justify-center"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !submitting) dismiss();
-      }}
+      {...backdropProps}
+      className="tds-backdrop fixed inset-0 z-40 flex items-end justify-center"
     >
       <div
-        ref={panelRef}
-        inert={closing}
+        {...panelProps}
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-sheet-title"
-        className="purchase-sheet-panel tds-sheet-panel w-full max-w-[430px] rounded-t-[26px] pt-3 max-h-[90dvh] flex flex-col overflow-hidden"
+        className="tds-sheet-panel w-full max-w-[430px] rounded-t-[26px] pt-3 max-h-[90dvh] flex flex-col overflow-hidden"
         style={{ backgroundColor: 'var(--tds-surface)', color: 'var(--tds-grey900)' }}
       >
         <div className="w-9 h-1 rounded-full mx-auto mb-3 shrink-0" style={{ backgroundColor: 'var(--tds-grey300)' }} />
@@ -235,7 +226,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-          <div ref={scrollRef} className="tds-scroll overflow-y-auto overscroll-y-none px-6 pb-5 space-y-5 flex-1">
+          <div className="tds-scroll overflow-y-auto overscroll-y-none px-6 pb-5 space-y-5 flex-1">
             {/* Quick Presets */}
             {!isEdit && (
               <div>

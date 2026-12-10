@@ -408,6 +408,8 @@ html.dark .tds-ripple-dark {
   animation: tdsPopBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tds-backdrop {
+  --sheet-drag-offset: 0px;
+  --sheet-scrim-opacity: 1;
   animation: tdsBackdropIn 0.2s ease forwards;
 }
 .tds-popup-panel {
@@ -421,37 +423,39 @@ html.dark .tds-ripple-dark {
 .tds-sheet-panel {
   animation: tdsSheetUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.purchase-sheet-backdrop::before {
+.tds-backdrop::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-color: rgba(0, 0, 0, 0.45);
-  opacity: var(--purchase-scrim-opacity, 1);
+  opacity: var(--sheet-scrim-opacity);
   transition: opacity 0.2s ease-out;
 }
-.purchase-sheet-panel {
-  translate: 0 var(--purchase-drag-offset, 0px);
+:is(.tds-sheet-panel, .tds-popup-panel) {
+  translate: 0 var(--sheet-drag-offset);
   transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.purchase-sheet-backdrop[data-dragging]::before,
-.purchase-sheet-backdrop[data-dragging] > .purchase-sheet-panel {
+.tds-backdrop[data-dragging]::before,
+.tds-backdrop[data-dragging] > :is(.tds-sheet-panel, .tds-popup-panel) {
   transition: none;
 }
-.purchase-sheet-backdrop[data-closing]::before {
+.tds-backdrop[data-closing]::before {
   opacity: 0;
 }
-.purchase-sheet-backdrop[data-closing] > .purchase-sheet-panel {
-  translate: 0 100%;
+.tds-backdrop[data-closing] > :is(.tds-sheet-panel, .tds-popup-panel) {
+  translate: 0 var(--sheet-exit-offset, 100%);
   transition-timing-function: cubic-bezier(0.4, 0, 0.8, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .purchase-sheet-backdrop,
-  .purchase-sheet-panel {
+  .tds-backdrop,
+  .tds-sheet-panel,
+  .tds-popup-panel {
     animation: none;
   }
-  .purchase-sheet-backdrop::before,
-  .purchase-sheet-panel {
+  .tds-backdrop::before,
+  .tds-sheet-panel,
+  .tds-popup-panel {
     transition: none;
   }
 }
@@ -666,8 +670,8 @@ html.dark .tds-floating-dock {
 
 /* Smooth crossfade across all surfaces when switching Light <-> Dark theme */
 html.theme-transitioning,
-html.theme-transitioning :not(.purchase-sheet-panel),
-html.theme-transitioning :not(.purchase-sheet-backdrop)::before,
+html.theme-transitioning :not(.tds-sheet-panel, .tds-popup-panel),
+html.theme-transitioning :not(.tds-backdrop)::before,
 html.theme-transitioning *::after {
   transition:
     background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),

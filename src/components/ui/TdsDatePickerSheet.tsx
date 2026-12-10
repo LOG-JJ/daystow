@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { addDaysISO, formatFullDate, getTodayISO, toISODate } from '../../utils/format';
+import { useSheetDismiss } from './useSheetDismiss';
 
 interface TdsDateFieldProps {
   label: string;
@@ -10,6 +11,7 @@ interface TdsDateFieldProps {
 }
 
 export function TdsDateField({ label, value, open, onOpenChange, onChange }: TdsDateFieldProps) {
+  const { backdropProps, panelProps, dismiss } = useSheetDismiss(open, () => onOpenChange(false));
   const todayISO = getTodayISO();
   const [viewYear, setViewYear] = useState(() => Number(value.split('-')[0]) || new Date().getFullYear());
   const [viewMonth, setViewMonth] = useState(() => Number(value.split('-')[1]) || new Date().getMonth() + 1);
@@ -84,17 +86,15 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
       {/* TDS Calendar Popup Sheet */}
       {open && (
         <div
+          {...backdropProps}
           className="tds-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onOpenChange(false);
-          }}
         >
           <div
+            {...panelProps}
             role="dialog"
             aria-modal="true"
             aria-label="구매한 날 선택"
-            className="tds-popup-panel tds-scroll w-full max-w-[390px] max-h-full overflow-y-auto rounded-t-[26px] sm:rounded-[26px] pt-3 pb-[max(24px,env(safe-area-inset-bottom))] sm:pb-6 px-6 shadow-2xl"
+            className="tds-popup-panel tds-scroll w-full max-w-[390px] max-h-full overflow-y-auto overscroll-y-none rounded-t-[26px] sm:rounded-[26px] pt-3 pb-[max(24px,env(safe-area-inset-bottom))] sm:pb-6 px-6 shadow-2xl"
             style={{ backgroundColor: 'var(--tds-surface)', color: 'var(--tds-grey900)' }}
           >
             <div className="w-9 h-1 rounded-full mx-auto mb-3 sm:hidden" style={{ backgroundColor: 'var(--tds-grey300)' }} />
@@ -104,7 +104,7 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
               <h3 className="tds-t4 font-bold">구매한 날 선택</h3>
               <button
                 type="button"
-                onClick={() => onOpenChange(false)}
+                onClick={dismiss}
                 aria-label="닫기"
                 className="tds-press w-10 h-10 -mr-2 rounded-full flex items-center justify-center"
                 style={{ color: 'var(--tds-grey600)' }}

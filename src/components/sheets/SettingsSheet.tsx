@@ -1,4 +1,5 @@
 import { DaystowMark } from '../ui/Icons';
+import { useSheetDismiss } from '../ui/useSheetDismiss';
 
 interface SettingsSheetProps {
   open: boolean;
@@ -15,17 +16,16 @@ export function SettingsSheet({
   onToggleDark,
   onExportJSON
 }: SettingsSheetProps) {
+  const { backdropProps, panelProps, dismiss } = useSheetDismiss(open, onClose);
   if (!open) return null;
 
   return (
     <div
+      {...backdropProps}
       className="tds-backdrop fixed inset-0 z-40 flex items-end justify-center"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
     >
       <div
+        {...panelProps}
         role="dialog"
         aria-modal="true"
         aria-label="설정"
@@ -48,7 +48,7 @@ export function SettingsSheet({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
             aria-label="닫기"
             className="tds-press w-11 h-11 -mr-2.5 rounded-full flex items-center justify-center"
             style={{ color: 'var(--tds-grey600)' }}
