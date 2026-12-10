@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { PurchaseItem } from '../types';
-import { formatShortDate, formatWon, getDaysLeft, getMonthKey } from '../utils/format';
-import { ItemIcon } from './Icons';
+import type { PurchaseItem } from '../../types';
+import { formatShortDate, formatWon, getDaysLeft, getMonthKey } from '../../utils/format';
+import { ItemIcon } from '../ui/Icons';
 
 interface HomeTabProps {
   purchases: PurchaseItem[];

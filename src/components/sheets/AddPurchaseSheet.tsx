@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import type { Category, ItemIconType, PurchaseItem } from '../types';
-import { CATEGORIES, CATEGORY_ICON_CHOICES, STORE_DESCRIPTIONS, STORES, formatWon, getCategoryIcon, getTodayISO } from '../utils/format';
-import { ItemIcon, StoreLogo } from './Icons';
-import { TdsDateField } from './TdsDatePickerSheet';
-import { TdsSelectField, type SelectOption } from './TdsSelectSheet';
+import { useLayoutEffect, useState, type ChangeEvent } from 'react';
+import { CATEGORIES, CATEGORY_ICON_CHOICES, STORE_DESCRIPTIONS, STORES, getCategoryIcon } from '../../data/catalog';
+import type { Category, ItemIconType, PurchaseItem } from '../../types';
+import { formatWon, getTodayISO } from '../../utils/format';
+import { ItemIcon, StoreLogo } from '../ui/Icons';
+import { TdsDateField } from '../ui/TdsDatePickerSheet';
+import { TdsSelectField, type SelectOption } from '../ui/TdsSelectSheet';
+import { usePurchaseSheetDismiss } from './usePurchaseSheetDismiss';
 
 export interface PurchaseDraft {
   id?: string;
@@ -42,6 +44,10 @@ const CATEGORY_DESCRIPTIONS: Record<Category, string> = {
 
 const DEFAULT_CATEGORY: Category = '욕실·세탁';
 
+function groupPrice(digits: string) {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
 export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPurchaseSheetProps) {
   const [name, setName] = useState('');
   const [priceStr, setPriceStr] = useState('');
@@ -61,8 +67,13 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [catPickerOpen, setCatPickerOpen] = useState(false);
   const [storePickerOpen, setStorePickerOpen] = useState(false);
+  const { backdropRef, panelRef, scrollRef, closing, dismiss } = usePurchaseSheetDismiss(
+    open,
+    !submitting && !datePickerOpen && !catPickerOpen && !storePickerOpen,
+    onClose
+  );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const d = initialDraft;
     const cat = d?.category ?? DEFAULT_CATEGORY;
@@ -93,11 +104,33 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
   const isEdit = Boolean(initialDraft?.id);
   const priceNum = Number(priceStr);
   const nameValid = name.trim().length > 0;
-  const priceValid = priceStr.trim().length > 0 && priceNum > 0;
+  const priceValid = Number.isSafeInteger(priceNum) && priceNum > 0;
   const formValid = nameValid && priceValid;
 
   const showNameError = touched && !nameValid;
   const showPriceError = touched && !priceValid;
+
+  const handlePriceChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const digits = input.value.replace(/\D/g, '');
+    const formatted = groupPrice(digits);
+
+    if (formatted !== input.value) {
+      const beforeCursor = input.value.slice(0, input.selectionStart ?? input.value.length);
+      const digitsBeforeCursor = beforeCursor.replace(/\D/g, '').length;
+      let cursor = 0;
+      for (let count = 0; count < digitsBeforeCursor; cursor++) {
+        if (formatted[cursor] !== ',') count++;
+      }
+      // Move past a comma that was just deleted in place so Delete can reach the next digit.
+      const inputType = (event.nativeEvent as InputEvent).inputType;
+      if (digits === priceStr && formatted[cursor] === ',' && inputType === 'deleteContentForward') cursor++;
+      input.value = formatted;
+      input.setSelectionRange(cursor, cursor);
+    }
+
+    setPriceStr(digits);
+  };
 
   const categoryOptions: SelectOption<Category>[] = CATEGORIES.map((c) => ({
     value: c,
@@ -132,7 +165,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (!formValid || submitting) return;
+    if (!formValid || submitting || closing) return;
 
     setSubmitting(true);
     const resolvedStore = store === '직접 입력' ? (customStore.trim() || '기타') : store;
@@ -159,17 +192,20 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
 
   return (
     <div
-      className="tds-backdrop fixed inset-0 z-40 flex items-end justify-center"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.45)' }}
+      ref={backdropRef}
+      data-closing={closing || undefined}
+      className="purchase-sheet-backdrop tds-backdrop fixed inset-0 z-40 flex items-end justify-center"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !submitting) dismiss();
       }}
     >
       <div
+        ref={panelRef}
+        inert={closing}
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-sheet-title"
-        className="tds-sheet-panel w-full max-w-[430px] rounded-t-[26px] pt-3 max-h-[90dvh] flex flex-col overflow-hidden"
+        className="purchase-sheet-panel tds-sheet-panel w-full max-w-[430px] rounded-t-[26px] pt-3 max-h-[90dvh] flex flex-col overflow-hidden"
         style={{ backgroundColor: 'var(--tds-surface)', color: 'var(--tds-grey900)' }}
       >
         <div className="w-9 h-1 rounded-full mx-auto mb-3 shrink-0" style={{ backgroundColor: 'var(--tds-grey300)' }} />
@@ -186,7 +222,8 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
+            disabled={submitting}
             aria-label="닫기"
             className="tds-press w-11 h-11 -mr-2.5 -mt-1.5 rounded-full flex items-center justify-center"
             style={{ color: 'var(--tds-grey600)' }}
@@ -198,7 +235,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
         </div>
 
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-          <div className="tds-scroll overflow-y-auto px-6 pb-5 space-y-5 flex-1">
+          <div ref={scrollRef} className="tds-scroll overflow-y-auto overscroll-y-none px-6 pb-5 space-y-5 flex-1">
             {/* Quick Presets */}
             {!isEdit && (
               <div>
@@ -273,12 +310,10 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
                 <div className={`tds-field-box flex items-center pr-3.5 ${showPriceError ? 'has-error' : ''}`}>
                   <input
                     id="ds-price"
-                    type="number"
+                    type="text"
                     inputMode="numeric"
-                    min="1"
-                    step="1"
-                    value={priceStr}
-                    onChange={(e) => setPriceStr(e.target.value)}
+                    value={groupPrice(priceStr)}
+                    onChange={handlePriceChange}
                     onBlur={() => setTouched(true)}
                     placeholder="0"
                     className="w-full pl-4 pr-1 py-3 bg-transparent tds-t6 font-semibold tds-num outline-none"
@@ -290,7 +325,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
                 </div>
                 {showPriceError && (
                   <p className="mt-1.5 tds-caption font-medium" style={{ color: 'var(--tds-red500)' }}>
-                    1원 이상 입력해 주세요
+                    {priceNum > 0 ? '입력할 수 있는 금액 범위를 넘었어요' : '1원 이상 입력해 주세요'}
                   </p>
                 )}
               </div>

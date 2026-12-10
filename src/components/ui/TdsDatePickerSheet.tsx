@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { addDaysISO, formatFullDate, getTodayISO, toISODate } from '../utils/format';
+import { addDaysISO, formatFullDate, getTodayISO, toISODate } from '../../utils/format';
 
 interface TdsDateFieldProps {
   label: string;
@@ -94,7 +94,7 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
             role="dialog"
             aria-modal="true"
             aria-label="구매한 날 선택"
-            className="tds-popup-panel w-full max-w-[390px] rounded-t-[26px] sm:rounded-[26px] pt-3 pb-[max(24px,env(safe-area-inset-bottom))] sm:pb-6 px-6 shadow-2xl"
+            className="tds-popup-panel tds-scroll w-full max-w-[390px] max-h-full overflow-y-auto rounded-t-[26px] sm:rounded-[26px] pt-3 pb-[max(24px,env(safe-area-inset-bottom))] sm:pb-6 px-6 shadow-2xl"
             style={{ backgroundColor: 'var(--tds-surface)', color: 'var(--tds-grey900)' }}
           >
             <div className="w-9 h-1 rounded-full mx-auto mb-3 sm:hidden" style={{ backgroundColor: 'var(--tds-grey300)' }} />
@@ -176,8 +176,8 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
               ))}
             </div>
 
-            {/* Days Grid */}
-            <div className="grid grid-cols-7 gap-1">
+            {/* Reserve six weeks so moving between months keeps the controls in place. */}
+            <div className="grid grid-cols-7 grid-rows-[repeat(6,2.5rem)] gap-1">
               {Array.from({ length: firstDay }).map((_, idx) => (
                 <div key={`b-${idx}`} />
               ))}

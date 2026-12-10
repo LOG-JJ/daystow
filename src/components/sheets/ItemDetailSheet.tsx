@@ -1,6 +1,6 @@
-import type { PurchaseItem } from '../types';
-import { formatFullDate, formatWon, getDaysLeft } from '../utils/format';
-import { ItemIcon, StoreLogo } from './Icons';
+import type { PurchaseItem } from '../../types';
+import { formatFullDate, formatWon, getDaysLeft } from '../../utils/format';
+import { ItemIcon, StoreLogo } from '../ui/Icons';
 
 interface ItemDetailSheetProps {
   item: PurchaseItem | null;

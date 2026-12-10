@@ -119,22 +119,20 @@ body {
   background-color: var(--tds-bg);
 }
 
-/* iOS standalone status bar: a fixed, opaque, full-width strip at the very top of the viewport.
-   iOS 26+/27 tints the bar from the topmost fixed/sticky element hit 4px below the top edge, and only
-   uses its background-color when it is more than 10px tall. With status-bar-style "default" the
-   safe-area inset is 0, so the strip keeps an 11px minimum (same colour as the header beneath it,
-   so it is invisible) — otherwise only the transparent app frame is hit and the bar keeps the
-   splash navy. z-index sits above the app shell (header z-20, dock z-30) but below sheet
-   backdrops (z-40+), so open sheets still dim the status bar area. */
+/* WebKit samples the computed background of the topmost fixed box at the top edge.
+   Keep this box above the splash and sheets, with a minimum height for the solid-color sample.
+   Clipping the empty box to its text lets the splash fade and the backdrop dim the page. */
 .status-bar-tint {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: max(env(safe-area-inset-top, 0px), 11px);
-  z-index: 35;
+  z-index: 60;
   pointer-events: none;
   background-color: var(--tds-bg);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 /* The outermost fixed app frame is also opaque, so that if iOS skips the pointer-events:none strip
@@ -423,6 +421,40 @@ html.dark .tds-ripple-dark {
 .tds-sheet-panel {
   animation: tdsSheetUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+.purchase-sheet-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: rgba(0, 0, 0, 0.45);
+  opacity: var(--purchase-scrim-opacity, 1);
+  transition: opacity 0.2s ease-out;
+}
+.purchase-sheet-panel {
+  translate: 0 var(--purchase-drag-offset, 0px);
+  transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.purchase-sheet-backdrop[data-dragging]::before,
+.purchase-sheet-backdrop[data-dragging] > .purchase-sheet-panel {
+  transition: none;
+}
+.purchase-sheet-backdrop[data-closing]::before {
+  opacity: 0;
+}
+.purchase-sheet-backdrop[data-closing] > .purchase-sheet-panel {
+  translate: 0 100%;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.8, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .purchase-sheet-backdrop,
+  .purchase-sheet-panel {
+    animation: none;
+  }
+  .purchase-sheet-backdrop::before,
+  .purchase-sheet-panel {
+    transition: none;
+  }
+}
 .tds-toast-anim {
   animation: tdsToastUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -634,8 +666,8 @@ html.dark .tds-floating-dock {
 
 /* Smooth crossfade across all surfaces when switching Light <-> Dark theme */
 html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
+html.theme-transitioning :not(.purchase-sheet-panel),
+html.theme-transitioning :not(.purchase-sheet-backdrop)::before,
 html.theme-transitioning *::after {
   transition:
     background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
@@ -645,6 +677,17 @@ html.theme-transitioning *::after {
     fill 0.36s cubic-bezier(0.22, 1, 0.36, 1),
     stroke 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
+
+/* Switch every background at the top edge in the same frame. */
+html.theme-transitioning,
+html.theme-transitioning :is(body, #root, .app-frame, .status-bar-tint) {
+  transition: none !important;
+}
+
+html.theme-transitioning .app-header {
+  transition: border-color 0.15s ease !important;
+}
+
 .tds-segment-track {
   background-color: var(--tds-grey100);
   border-radius: 12px;

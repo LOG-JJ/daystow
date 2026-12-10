@@ -1,4 +1,4 @@
-import { DaystowMark } from './Icons';
+import { DaystowMark } from '../ui/Icons';
 
 interface SettingsSheetProps {
   open: boolean;

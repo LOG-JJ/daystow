@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import type { Category, MonthlySeed, PurchaseItem } from '../types';
-import { CATEGORY_BAR_COLORS, formatWon, getMonthKey } from '../utils/format';
-import { ItemIcon } from './Icons';
+import { CATEGORY_BAR_COLORS } from '../../data/catalog';
+import type { Category, MonthlySeed, PurchaseItem } from '../../types';
+import { formatWon, getMonthKey } from '../../utils/format';
+import { ItemIcon } from '../ui/Icons';
 
 interface SpendingTabProps {
   purchases: PurchaseItem[];

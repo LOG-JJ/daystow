@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from 'react';
-import type { TabId } from '../types';
+import type { TabId } from '../../types';
 
 const TABS: { id: TabId; label: string; icon: ReactNode }[] = [
   {

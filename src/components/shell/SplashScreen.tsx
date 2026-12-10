@@ -106,7 +106,6 @@ export function SplashScreen({ onExitStart, onDone }: SplashScreenProps) {
           </svg>
         </div>
 
-        {/* Wordmark & Tagline matching Daystow-splash-concept.png */}
         <h1
           className="anim-text-rise -mt-2 text-white text-[40px] leading-[46px] font-extrabold tracking-[-0.03em]"
         >

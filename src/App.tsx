@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AddPurchaseSheet, type PurchaseDraft } from './components/AddPurchaseSheet';
-import { BottomDock } from './components/BottomDock';
-import { HomeTab } from './components/HomeTab';
-import { DaystowMark } from './components/Icons';
-import { ItemDetailSheet } from './components/ItemDetailSheet';
-import { PantryTab } from './components/PantryTab';
-import { SettingsSheet } from './components/SettingsSheet';
-import { ShoppingTab } from './components/ShoppingTab';
-import { SpendingTab } from './components/SpendingTab';
-import { SplashScreen } from './components/SplashScreen';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AddPurchaseSheet, type PurchaseDraft } from './components/sheets/AddPurchaseSheet';
+import { ItemDetailSheet } from './components/sheets/ItemDetailSheet';
+import { SettingsSheet } from './components/sheets/SettingsSheet';
+import { BottomDock } from './components/shell/BottomDock';
+import { SplashScreen } from './components/shell/SplashScreen';
+import { HomeTab } from './components/tabs/HomeTab';
+import { PantryTab } from './components/tabs/PantryTab';
+import { ShoppingTab } from './components/tabs/ShoppingTab';
+import { SpendingTab } from './components/tabs/SpendingTab';
+import { DaystowMark } from './components/ui/Icons';
 import { loadState, saveState } from './data/storage';
 import type { DaystowState, PurchaseItem, ShoppingItem, TabId } from './types';
 import { formatWon, getTodayISO } from './utils/format';
@@ -46,18 +46,15 @@ export function App() {
     saveState(state);
   }, [state]);
 
-  // Sync dark mode + splash classes (which drive root/status-bar-tint backgrounds in CSS)
-  // and the iOS standalone status bar colour. showSplash / settingsOpen are deps so the bar is
-  // re-sampled once the fading splash or the settings backdrop (where the dark toggle lives) —
-  // both fixed elements iOS samples — is gone.
-  useEffect(() => {
+  // Update the fixed top edge and browser tint in the same paint as the app theme.
+  useLayoutEffect(() => {
     const html = document.documentElement;
     html.classList.toggle('dark', state.darkMode);
     html.classList.toggle('splash', splashThemeActive);
     syncStatusBarColor(
       splashThemeActive ? SPLASH_STATUS_COLOR : state.darkMode ? DARK_STATUS_COLOR : LIGHT_STATUS_COLOR
     );
-  }, [state.darkMode, splashThemeActive, showSplash, settingsOpen]);
+  }, [state.darkMode, splashThemeActive]);
 
   const handleToggleDark = () => {
     const html = document.documentElement;
@@ -97,6 +94,8 @@ export function App() {
     setPurchaseDraft(draft);
     setAddSheetOpen(true);
   };
+
+  const closePurchaseSheet = useCallback(() => setAddSheetOpen(false), []);
 
   const handleSavePurchase = (
     itemData: Omit<PurchaseItem, 'id'>,
@@ -225,9 +224,6 @@ export function App() {
 
   return (
     <div className="app-frame fixed inset-0 w-full h-full flex justify-center overflow-hidden">
-      {/* Opaque fixed strip under the iOS status bar: iOS 26+ samples its colour for the bar tint */}
-      <div aria-hidden="true" className="status-bar-tint" />
-
       {/* Splash Screen: White Record Card Flying into D-Drawer */}
       {showSplash && (
         <SplashScreen
@@ -246,7 +242,7 @@ export function App() {
       >
         {/* TDS 52px Top Navigation Bar */}
         <header
-          className="shrink-0 h-[calc(52px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-5 flex items-center justify-between z-20 transition-colors border-b"
+          className="app-header shrink-0 h-[calc(52px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] px-5 flex items-center justify-between z-20 transition-[border-color] border-b"
           style={{
             backgroundColor: 'var(--tds-bg)',
             borderColor: scrolled ? 'var(--tds-grey200)' : 'transparent'
@@ -393,7 +389,7 @@ export function App() {
         <AddPurchaseSheet
           open={addSheetOpen}
           initialDraft={purchaseDraft}
-          onClose={() => setAddSheetOpen(false)}
+          onClose={closePurchaseSheet}
           onSave={handleSavePurchase}
         />
 

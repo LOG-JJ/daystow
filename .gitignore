@@ -1,6 +1,8 @@
 # Dependencies & build output
 node_modules/
-dist/
+/dist/
+/dev-dist/
+*.tsbuildinfo
 .wrangler/
 
 # Environment & local files
@@ -13,7 +15,3 @@ dist/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
-
-# Local design concept media (keep locally, exclude from build repo)
-Daystow-splash-concept.png
-Daystow-splash-motion*.mp4

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import type { Category, PurchaseItem } from '../types';
-import { CATEGORIES, formatWon, getDaysLeft } from '../utils/format';
-import { ItemIcon } from './Icons';
+import { CATEGORIES } from '../../data/catalog';
+import type { Category, PurchaseItem } from '../../types';
+import { formatWon, getDaysLeft } from '../../utils/format';
+import { ItemIcon } from '../ui/Icons';
 
 interface PantryTabProps {
   purchases: PurchaseItem[];

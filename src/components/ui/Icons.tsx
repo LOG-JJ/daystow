@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ItemIconType } from '../types';
+import type { ItemIconType } from '../../types';
 
 export function DaystowMark({ className = 'w-4 h-4' }: { className?: string }) {
   return (

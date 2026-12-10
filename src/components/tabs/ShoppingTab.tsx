@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ShoppingItem } from '../types';
+import type { ShoppingItem } from '../../types';
 
 interface ShoppingTabProps {
   items: ShoppingItem[];
