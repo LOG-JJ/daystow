@@ -23,9 +23,9 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
     }
   }, [open, value]);
 
-  const firstDay = new Date(viewYear, viewMonth - 1, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+  const firstWeekday = new Date(viewYear, viewMonth - 1, 1).getDay();
   const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
+  const weekendColors: Record<number, string> = { 0: 'var(--tds-red500)', 6: 'var(--tds-blue500)' };
 
   const shiftMonth = (delta: number) => {
     const dt = new Date(viewYear, viewMonth - 1 + delta, 1);
@@ -148,7 +148,7 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
               >
                 ‹
               </button>
-              <span className="tds-t5 font-bold tds-num">
+              <span aria-live="polite" className="tds-t5 font-bold tds-num">
                 {viewYear}년 {viewMonth}월
               </span>
               <button
@@ -168,7 +168,7 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
                 <div
                   key={w}
                   style={{
-                    color: idx === 0 ? 'var(--tds-red500)' : idx === 6 ? 'var(--tds-blue500)' : 'var(--tds-grey600)'
+                    color: weekendColors[idx] ?? 'var(--tds-grey600)'
                   }}
                 >
                   {w}
@@ -176,22 +176,25 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
               ))}
             </div>
 
-            {/* Reserve six weeks so moving between months keeps the controls in place. */}
-            <div className="grid grid-cols-7 grid-rows-[repeat(6,2.5rem)] gap-1">
-              {Array.from({ length: firstDay }).map((_, idx) => (
-                <div key={`b-${idx}`} />
-              ))}
-              {Array.from({ length: daysInMonth }, (_, idx) => {
-                const day = idx + 1;
-                const iso = toISODate(new Date(viewYear, viewMonth - 1, day));
+            {/* Fill six complete weeks so the month controls stay in place. */}
+            <div className="grid grid-cols-7 gap-1">
+              {Array.from({ length: 42 }, (_, idx) => {
+                const date = new Date(viewYear, viewMonth - 1, idx + 1 - firstWeekday);
+                const day = date.getDate();
+                const month = date.getMonth() + 1;
+                const iso = toISODate(date);
+                const isOutsideMonth = month !== viewMonth;
+                const showMonth = isOutsideMonth && (idx === 0 || day === 1);
                 const isSelected = value === iso;
                 const isToday = todayISO === iso;
-                const col = (firstDay + idx) % 7;
+                const dayColor = isOutsideMonth ? 'var(--tds-grey600)' : weekendColors[idx % 7] ?? 'var(--tds-grey900)';
 
                 return (
                   <button
-                    key={day}
+                    key={iso}
                     type="button"
+                    aria-label={`${date.getFullYear()}년 ${month}월 ${day}일`}
+                    aria-current={isToday ? 'date' : undefined}
                     onClick={() => handleSelectDate(iso)}
                     className={`tds-press h-10 rounded-[12px] flex flex-col items-center justify-center tds-t7 tds-num ${
                       isSelected ? 'font-bold tds-pop' : isToday ? 'font-semibold' : 'font-medium'
@@ -201,17 +204,11 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
                         ? { backgroundColor: 'var(--tds-blue500)', color: '#FFFFFF' }
                         : isToday
                           ? { backgroundColor: 'var(--tds-blue50)', color: 'var(--tds-blue500)' }
-                          : {
-                              color:
-                                col === 0
-                                  ? 'var(--tds-red500)'
-                                  : col === 6
-                                    ? 'var(--tds-blue500)'
-                                    : 'var(--tds-grey900)'
-                            }
+                          : { color: dayColor }
                     }
                   >
-                    {day}
+                    {showMonth && <span className="absolute inset-x-0 top-0 text-[10px] leading-none">{month}월</span>}
+                    <span className="leading-[18px]">{day}</span>
                   </button>
                 );
               })}
