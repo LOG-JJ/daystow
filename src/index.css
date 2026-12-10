@@ -458,48 +458,65 @@ html.dark .tds-ripple-dark {
 }
 
 .tds-floating-dock {
-  --dock-glass: linear-gradient(178deg, rgba(255, 255, 255, 0.79), rgba(245, 249, 255, 0.49) 52%, rgba(229, 239, 253, 0.68));
-  --dock-rim: rgba(255, 255, 255, 0.88);
-  --dock-glint: rgba(255, 255, 255, 0.94);
-  --dock-shadow: 0 10px 24px rgba(37, 57, 88, 0.17), 0 3px 7px rgba(37, 57, 88, 0.08);
-  --dock-lens: linear-gradient(160deg, rgba(213, 229, 255, 0.78), rgba(188, 211, 250, 0.38));
-  --dock-lens-rim: rgba(80, 143, 242, 0.32);
-  --dock-lens-glint: rgba(255, 255, 255, 0.77);
+  --dock-glass: linear-gradient(166deg, rgba(255, 255, 255, 0.58), rgba(231, 240, 254, 0.32) 55%, rgba(230, 241, 255, 0.57));
+  --dock-rim: rgba(127, 154, 190, 0.32);
+  --dock-glint: rgba(255, 255, 255, 0.98);
+  --dock-shadow: 0 10px 22px rgba(37, 57, 88, 0.19), 0 2px 5px rgba(37, 57, 88, 0.12);
+  --dock-lens: linear-gradient(153deg, rgba(188, 222, 255, 0.8), rgba(176, 211, 255, 0.4) 56%, rgba(177, 223, 255, 0.60));
+  --dock-lens-rim: rgba(84, 150, 232, 0.43);
+  --dock-lens-glint: rgba(249, 254, 255, 0.95);
+  --dock-lens-shadow: rgba(32, 87, 160, 0.24);
+  --dock-ink: #303C4D;
   --dock-accent: #164DBB;
   position: relative;
   padding: 5px;
   border-radius: 999px;
   border: 1px solid var(--dock-rim);
   background: var(--tds-surface);
-  box-shadow: var(--dock-shadow), inset 0 1px 2px var(--dock-glint);
+  box-shadow: var(--dock-shadow), inset 0 1px 4px var(--dock-glint), inset 0 -2px 4px var(--dock-glint);
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 html.dark .tds-floating-dock {
-  --dock-glass: linear-gradient(178deg, rgba(78, 88, 108, 0.78), rgba(31, 36, 48, 0.64) 53%, rgba(57, 66, 86, 0.76));
-  --dock-rim: rgba(192, 211, 239, 0.34);
-  --dock-glint: rgba(212, 231, 255, 0.49);
-  --dock-shadow: 0 12px 27px rgba(0, 0, 0, 0.50), 0 3px 8px rgba(0, 0, 0, 0.28);
-  --dock-lens: linear-gradient(160deg, rgba(85, 134, 207, 0.48), rgba(56, 99, 163, 0.34));
-  --dock-lens-rim: rgba(139, 194, 255, 0.47);
-  --dock-lens-glint: rgba(180, 218, 255, 0.27);
+  --dock-glass: linear-gradient(166deg, rgba(77, 93, 117, 0.53), rgba(26, 31, 43, 0.34) 56%, rgba(55, 71, 98, 0.54));
+  --dock-rim: rgba(193, 217, 251, 0.37);
+  --dock-glint: rgba(229, 244, 255, 0.80);
+  --dock-shadow: 0 12px 26px rgba(0, 0, 0, 0.54), 0 3px 7px rgba(0, 0, 0, 0.38);
+  --dock-lens: linear-gradient(153deg, rgba(64, 125, 207, 0.69), rgba(38, 81, 151, 0.53) 56%, rgba(49, 112, 196, 0.70));
+  --dock-lens-rim: rgba(113, 178, 255, 0.59);
+  --dock-lens-glint: rgba(183, 225, 255, 0.60);
+  --dock-lens-shadow: rgba(0, 7, 26, 0.48);
+  --dock-ink: #E1E7F0;
   --dock-accent: #B3DFFF;
+  box-shadow: var(--dock-shadow), inset 0 1px 4px rgba(194, 222, 250, 0.25), inset 0 -2px 5px rgba(171, 210, 248, 0.23);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .tds-floating-dock {
     background: var(--dock-glass);
-    -webkit-backdrop-filter: blur(18px) saturate(155%);
-    backdrop-filter: blur(18px) saturate(155%);
+    -webkit-backdrop-filter: blur(11px) saturate(165%);
+    backdrop-filter: blur(11px) saturate(165%);
   }
 }
 
-.tds-floating-dock::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(ellipse 51% 13% at 50% 0%, var(--dock-glint), transparent 100%);
-  pointer-events: none;
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .tds-floating-dock::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse 31% 105% at 6% 0%, var(--dock-glint), transparent 84%),
+      radial-gradient(ellipse 31% 105% at 96% 100%, var(--dock-glint), transparent 84%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
 }
 
 .tds-dock-indicator {
@@ -517,13 +534,24 @@ html.dark .tds-floating-dock {
   content: "";
   border-radius: 999px;
   border: 1px solid var(--dock-lens-rim);
-  background: var(--dock-lens);
-  box-shadow: inset 0 1px 2px var(--dock-lens-glint), 0 2px 5px rgba(36, 80, 156, 0.12);
+  background:
+    radial-gradient(ellipse 47% 58% at 4% 2%, var(--dock-lens-glint), transparent),
+    radial-gradient(ellipse 37% 45% at 98% 104%, var(--dock-lens-glint), transparent),
+    var(--dock-lens);
+  box-shadow: inset 0 1px 3px var(--dock-lens-glint), inset 0 -1px 2px var(--dock-lens-glint), 0 3px 7px var(--dock-lens-shadow);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tds-floating-dock:has(.tds-dock-tab:active) .tds-dock-indicator::before {
+.tds-floating-dock:not([data-dragging]):has(.tds-dock-tab:active) .tds-dock-indicator::before {
   transform: scale(0.95, 0.91);
+}
+
+.tds-floating-dock[data-dragging] .tds-dock-indicator {
+  transition: none;
+}
+
+.tds-floating-dock[data-dragging] .tds-dock-indicator::before {
+  transform: scale(1.045, 1.035);
 }
 
 .tds-dock-tab {
@@ -536,7 +564,7 @@ html.dark .tds-floating-dock {
   justify-content: center;
   gap: 3px;
   border-radius: 999px;
-  color: var(--tds-grey700);
+  color: var(--dock-ink);
   font-size: 11.5px;
   font-weight: 600;
   line-height: 14px;
@@ -545,12 +573,12 @@ html.dark .tds-floating-dock {
   transition: color 160ms ease, transform 230ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tds-dock-tab[aria-current="page"] {
+.tds-dock-tab[data-highlighted] {
   color: var(--dock-accent);
   font-weight: 700;
 }
 
-.tds-dock-tab:active { transform: scale(0.92); }
+:where(.tds-floating-dock:not([data-dragging])) .tds-dock-tab:active { transform: scale(0.92); }
 .tds-dock-tab:focus-visible { outline: 2px solid var(--dock-accent); outline-offset: -2px; }
 
 .tds-dock-icon {
@@ -598,7 +626,8 @@ html.dark .tds-floating-dock {
 
   .tds-dock-tab[aria-current="page"] .tds-dock-icon { animation: none; }
   .tds-dock-tab:active,
-  .tds-floating-dock:has(.tds-dock-tab:active) .tds-dock-indicator::before {
+  .tds-floating-dock[data-dragging] .tds-dock-indicator::before,
+  .tds-floating-dock:not([data-dragging]):has(.tds-dock-tab:active) .tds-dock-indicator::before {
     transform: none;
   }
 }
