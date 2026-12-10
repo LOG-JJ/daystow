@@ -184,7 +184,6 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
                 const month = date.getMonth() + 1;
                 const iso = toISODate(date);
                 const isOutsideMonth = month !== viewMonth;
-                const showMonth = isOutsideMonth && (idx === 0 || day === 1);
                 const isSelected = value === iso;
                 const isToday = todayISO === iso;
                 const dayColor = isOutsideMonth ? 'var(--tds-grey600)' : weekendColors[idx % 7] ?? 'var(--tds-grey900)';
@@ -207,7 +206,6 @@ export function TdsDateField({ label, value, open, onOpenChange, onChange }: Tds
                           : { color: dayColor }
                     }
                   >
-                    {showMonth && <span className="absolute inset-x-0 top-0 text-[10px] leading-none">{month}월</span>}
                     <span className="leading-[18px]">{day}</span>
                   </button>
                 );
