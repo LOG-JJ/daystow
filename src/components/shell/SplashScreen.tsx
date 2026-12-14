@@ -46,12 +46,14 @@ export function SplashScreen({ onExitStart, onDone }: SplashScreenProps) {
       }`}
       style={{ backgroundColor: '#122184' }}
     >
-      <div className="flex flex-col items-center">
-        {/* D-Drawer + Flying White Record Card SVG */}
+      <div className="flex flex-col items-center -translate-y-4">
+        {/* D-Drawer + Flying White Record Card SVG
+            viewBox tightly wraps the visible D (x=16..86, y=10..90) so flexbox centers
+            the actual logo rather than invisible headroom above the flying card. */}
         <div className="anim-drawer-enter">
           <svg
-            viewBox="0 -44 100 144"
-            className="w-[144px] h-[206px] overflow-visible"
+            viewBox="16 10 70 80"
+            className="w-[102px] h-[116px] overflow-visible"
             aria-hidden="true"
           >
             <defs>
@@ -107,7 +109,7 @@ export function SplashScreen({ onExitStart, onDone }: SplashScreenProps) {
         </div>
 
         <h1
-          className="anim-text-rise -mt-2 text-white text-[40px] leading-[46px] font-extrabold tracking-[-0.03em]"
+          className="anim-text-rise mt-3 text-white text-[40px] leading-[46px] font-extrabold tracking-[-0.03em]"
         >
           Daystow
         </h1>
