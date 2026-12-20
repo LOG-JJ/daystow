@@ -493,66 +493,121 @@ html.dark .tds-ripple-dark {
   padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
 }
 
+/* A soft scroll edge keeps text passing below the floating controls legible. */
+.tds-dock-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -18px 0 0;
+  background: linear-gradient(to bottom, transparent 25%, color-mix(in srgb, var(--tds-bg) 32%, transparent) 80%, var(--tds-bg));
+  pointer-events: none;
+}
+
 .tds-floating-dock {
-  --dock-glass: linear-gradient(166deg, rgba(255, 255, 255, 0.58), rgba(231, 240, 254, 0.32) 55%, rgba(230, 241, 255, 0.57));
-  --dock-rim: rgba(127, 154, 190, 0.32);
-  --dock-glint: rgba(255, 255, 255, 0.98);
-  --dock-shadow: 0 10px 22px rgba(37, 57, 88, 0.19), 0 2px 5px rgba(37, 57, 88, 0.12);
-  --dock-lens: linear-gradient(153deg, rgba(188, 222, 255, 0.8), rgba(176, 211, 255, 0.4) 56%, rgba(177, 223, 255, 0.60));
-  --dock-lens-rim: rgba(84, 150, 232, 0.43);
-  --dock-lens-glint: rgba(249, 254, 255, 0.95);
-  --dock-lens-shadow: rgba(32, 87, 160, 0.24);
-  --dock-ink: #303C4D;
-  --dock-accent: #164DBB;
+  --dock-tint: rgba(255, 255, 255, 0.46);
+  --dock-solid: #f8f9fa;
+  --dock-rim: rgba(255, 255, 255, 0.98);
+  --dock-edge: rgba(69, 76, 91, 0.14);
+  --dock-shadow: 0 8px 24px rgba(30, 40, 54, 0.12), 0 2px 6px rgba(30, 40, 54, 0.08);
+  --dock-selection: rgba(33, 42, 55, 0.085);
+  --dock-pressed-fill: rgba(255, 255, 255, 0.35);
+  --dock-pressed-shadow: 0 5px 14px rgba(30, 40, 54, 0.17), 0 1px 3px rgba(30, 40, 54, 0.09);
+  --dock-illumination: rgba(255, 255, 255, 0.82);
+  --dock-ink: #24272d;
+  --dock-accent: var(--tds-blue600);
+  --dock-spring: cubic-bezier(0.2, 0.85, 0.22, 1.06);
   position: relative;
   padding: 5px;
   border-radius: 999px;
-  border: 1px solid var(--dock-rim);
-  background: var(--tds-surface);
-  box-shadow: var(--dock-shadow), inset 0 1px 4px var(--dock-glint), inset 0 -2px 4px var(--dock-glint);
   touch-action: pan-y pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
-html.dark .tds-floating-dock {
-  --dock-glass: linear-gradient(166deg, rgba(77, 93, 117, 0.53), rgba(26, 31, 43, 0.34) 56%, rgba(55, 71, 98, 0.54));
-  --dock-rim: rgba(193, 217, 251, 0.37);
-  --dock-glint: rgba(229, 244, 255, 0.80);
-  --dock-shadow: 0 12px 26px rgba(0, 0, 0, 0.54), 0 3px 7px rgba(0, 0, 0, 0.38);
-  --dock-lens: linear-gradient(153deg, rgba(64, 125, 207, 0.69), rgba(38, 81, 151, 0.53) 56%, rgba(49, 112, 196, 0.70));
-  --dock-lens-rim: rgba(113, 178, 255, 0.59);
-  --dock-lens-glint: rgba(183, 225, 255, 0.60);
-  --dock-lens-shadow: rgba(0, 7, 26, 0.48);
-  --dock-ink: #E1E7F0;
-  --dock-accent: #B3DFFF;
-  box-shadow: var(--dock-shadow), inset 0 1px 4px rgba(194, 222, 250, 0.25), inset 0 -2px 5px rgba(171, 210, 248, 0.23);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+@supports (transition-timing-function: linear(0, 1)) {
   .tds-floating-dock {
-    background: var(--dock-glass);
-    -webkit-backdrop-filter: blur(11px) saturate(165%);
-    backdrop-filter: blur(11px) saturate(165%);
+    --dock-spring: linear(0, 0.13 10%, 0.47 24%, 0.81 39%, 0.98 54%, 1.035 68%, 1.014 83%, 1);
   }
 }
 
+html.dark .tds-floating-dock {
+  --dock-tint: rgba(32, 32, 36, 0.57);
+  --dock-solid: #29292d;
+  --dock-rim: rgba(255, 255, 255, 0.34);
+  --dock-edge: rgba(0, 0, 0, 0.48);
+  --dock-shadow: 0 8px 24px rgba(0, 0, 0, 0.40), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --dock-selection: rgba(255, 255, 255, 0.13);
+  --dock-pressed-fill: rgba(255, 255, 255, 0.15);
+  --dock-pressed-shadow: 0 5px 14px rgba(0, 0, 0, 0.44), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --dock-illumination: rgba(255, 255, 255, 0.24);
+  --dock-ink: #F1F2F5;
+  --dock-accent: #66AAFF;
+}
+
+/* Separate the glass from the foreground so the lens and glyphs stay crisp. */
+.tds-dock-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--dock-solid);
+  box-shadow: var(--dock-shadow), inset 0 0 0 1px var(--dock-edge), inset 0 1px 1px var(--dock-rim);
+  pointer-events: none;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tds-dock-glass {
+    background-color: var(--dock-tint);
+    -webkit-backdrop-filter: saturate(175%) blur(13px);
+    backdrop-filter: saturate(175%) blur(13px);
+  }
+}
+
+/* Concentrate highlights around the curved glass edge and illuminate the touch region. */
+.tds-dock-glass::before,
+.tds-dock-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 1px var(--dock-rim), inset 0 -1px 1px var(--dock-rim);
+  pointer-events: none;
+}
+
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  .tds-floating-dock::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    padding: 2px;
-    border-radius: inherit;
+  .tds-dock-glass::before,
+  .tds-dock-lens::before {
+    padding: 1.5px;
     background:
-      radial-gradient(ellipse 31% 105% at 6% 0%, var(--dock-glint), transparent 84%),
-      radial-gradient(ellipse 31% 105% at 96% 100%, var(--dock-glint), transparent 84%);
+      radial-gradient(ellipse 52% 115% at 3% 0%, var(--dock-rim), transparent 80%),
+      radial-gradient(ellipse 45% 100% at 96% 100%, var(--dock-rim), transparent 82%),
+      linear-gradient(170deg, var(--dock-rim), transparent 36%, var(--dock-edge) 66%, var(--dock-rim));
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: exclude;
-    pointer-events: none;
   }
+}
+
+.tds-dock-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 30% 110% at var(--dock-light-x) 45%, var(--dock-illumination), transparent 100%);
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+  pointer-events: none;
+}
+
+.tds-floating-dock[data-interacting] .tds-dock-glass::after {
+  opacity: 0.72;
+  transition-duration: 110ms;
+}
+
+.tds-dock-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .tds-dock-indicator {
@@ -560,62 +615,95 @@ html.dark .tds-floating-dock {
   inset: 0 auto 0 0;
   width: 25%;
   display: grid;
-  padding-inline: 2px;
-  transform: translateX(calc(100% * var(--dock-index)));
-  transition: transform 420ms cubic-bezier(0.24, 0.91, 0.24, 1.06);
+  transform: translate3d(calc(100% * var(--dock-index)), 0, 0);
+  transition: transform 420ms var(--dock-spring);
   pointer-events: none;
 }
 
-.tds-dock-indicator::before {
-  content: "";
+.tds-dock-lens {
+  position: relative;
+  margin-inline: 1px;
   border-radius: 999px;
-  border: 1px solid var(--dock-lens-rim);
-  background:
-    radial-gradient(ellipse 47% 58% at 4% 2%, var(--dock-lens-glint), transparent),
-    radial-gradient(ellipse 37% 45% at 98% 104%, var(--dock-lens-glint), transparent),
-    var(--dock-lens);
-  box-shadow: inset 0 1px 3px var(--dock-lens-glint), inset 0 -1px 2px var(--dock-lens-glint), 0 3px 7px var(--dock-lens-shadow);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: var(--dock-selection);
+  transform: scale(1);
+  transition: transform 380ms var(--dock-spring), background-color 200ms ease, box-shadow 240ms ease;
 }
 
-.tds-floating-dock:not([data-dragging]):has(.tds-dock-tab:active) .tds-dock-indicator::before {
-  transform: scale(0.95, 0.91);
+.tds-dock-lens::before {
+  opacity: 0;
+  transition: opacity 220ms ease;
 }
 
-.tds-floating-dock[data-dragging] .tds-dock-indicator {
-  transition: none;
+.tds-dock-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(143deg, var(--dock-illumination), transparent 44%, transparent 66%, var(--dock-rim));
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
 }
 
-.tds-floating-dock[data-dragging] .tds-dock-indicator::before {
-  transform: scale(1.045, 1.035);
+.tds-floating-dock[data-interacting] .tds-dock-indicator {
+  transition-duration: 280ms;
 }
+
+/* Lift the selection out of the platter when pressed, then let it settle back on release. */
+.tds-floating-dock[data-interacting] .tds-dock-lens {
+  transform: translateY(-1px) scale(var(--dock-stretch), 1.21);
+  background-color: var(--dock-pressed-fill);
+  box-shadow: var(--dock-pressed-shadow), inset 0 0 0 1px var(--dock-edge), inset 0 0 8px var(--dock-illumination);
+  transition: transform 240ms var(--dock-spring), background-color 120ms ease-out, box-shadow 150ms ease-out;
+}
+
+.tds-floating-dock[data-interacting] .tds-dock-lens::before { opacity: 1; }
+.tds-floating-dock[data-interacting] .tds-dock-lens::after { opacity: 0.58; }
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tds-floating-dock[data-interacting] .tds-dock-lens {
+    -webkit-backdrop-filter: saturate(145%) blur(4px);
+    backdrop-filter: saturate(145%) blur(4px);
+  }
+}
+
+/* Drag position follows the pointer immediately. The shape flexes between tab centers. */
+.tds-floating-dock[data-dragging] .tds-dock-indicator { transition: none; }
+.tds-floating-dock[data-dragging] .tds-dock-lens { transition-duration: 95ms, 120ms, 150ms; }
 
 .tds-dock-tab {
   position: relative;
-  display: flex;
   min-width: 0;
   height: 54px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
   border-radius: 999px;
   color: var(--dock-ink);
-  font-size: 11.5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard Variable", sans-serif;
+  font-size: 11px;
   font-weight: 600;
   line-height: 14px;
   cursor: pointer;
-  touch-action: manipulation;
-  transition: color 160ms ease, transform 230ms cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: pan-y pinch-zoom;
+  transition: color 160ms ease;
 }
 
-.tds-dock-tab[data-highlighted] {
-  color: var(--dock-accent);
-  font-weight: 700;
-}
-
-:where(.tds-floating-dock:not([data-dragging])) .tds-dock-tab:active { transform: scale(0.92); }
+.tds-dock-tab[data-highlighted] { color: var(--dock-accent); }
 .tds-dock-tab:focus-visible { outline: 2px solid var(--dock-accent); outline-offset: -2px; }
+
+.tds-dock-content {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  transition: transform 360ms var(--dock-spring);
+}
+
+.tds-floating-dock[data-interacting] .tds-dock-tab[data-highlighted] .tds-dock-content {
+  transform: translateY(-1px) scale(1.07);
+  transition-duration: 220ms;
+}
 
 .tds-dock-icon {
   position: relative;
@@ -625,48 +713,67 @@ html.dark .tds-floating-dock {
   height: 24px;
 }
 
-.tds-dock-tab[aria-current="page"] .tds-dock-icon {
-  animation: tdsDockIconSettle 340ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes tdsDockIconSettle {
-  0% { transform: translateY(1px) scale(0.88); }
-  55% { transform: translateY(-1.5px) scale(1.09); }
-  100% { transform: none; }
-}
+.tds-dock-icon-outline,
+.tds-dock-icon-filled { transition: opacity 140ms ease; }
+.tds-dock-icon-filled,
+.tds-dock-tab[data-highlighted] .tds-dock-icon-outline { opacity: 0; }
+.tds-dock-tab[data-highlighted] .tds-dock-icon-filled { opacity: 1; }
 
 .tds-dock-count {
   position: absolute;
   top: -4px;
-  left: calc(100% - 7px);
+  left: calc(100% - 6px);
   display: grid;
   place-items: center;
   min-width: 16px;
   height: 16px;
   padding-inline: 3px;
   border-radius: 999px;
-  background: #D33248;
+  background: #E53B4D;
   color: #FFFFFF;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 0 0 1px var(--dock-rim);
+  box-shadow: 0 0 0 1px var(--dock-solid);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tds-dock-glass {
+    background-color: var(--dock-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tds-floating-dock[data-interacting] .tds-dock-lens {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .tds-dock-glass { outline: 1px solid var(--dock-ink); }
+  .tds-dock-lens { outline: 1px solid var(--dock-accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tds-dock-indicator,
-  .tds-dock-indicator::before,
-  .tds-dock-tab {
-    transition: none;
+  .tds-floating-dock .tds-dock-indicator,
+  .tds-floating-dock .tds-dock-lens,
+  .tds-floating-dock .tds-dock-content,
+  .tds-floating-dock .tds-dock-tab,
+  .tds-floating-dock .tds-dock-icon-outline,
+  .tds-floating-dock .tds-dock-icon-filled,
+  .tds-floating-dock .tds-dock-glass::after,
+  .tds-floating-dock .tds-dock-lens::before,
+  .tds-floating-dock .tds-dock-lens::after {
+    transition: none !important;
   }
 
-  .tds-dock-tab[aria-current="page"] .tds-dock-icon { animation: none; }
-  .tds-dock-tab:active,
-  .tds-floating-dock[data-dragging] .tds-dock-indicator::before,
-  .tds-floating-dock:not([data-dragging]):has(.tds-dock-tab:active) .tds-dock-indicator::before {
+  .tds-floating-dock[data-interacting] .tds-dock-lens,
+  .tds-floating-dock[data-interacting] .tds-dock-tab[data-highlighted] .tds-dock-content {
     transform: none;
   }
 }
+
 
 /* Smooth crossfade across all surfaces when switching Light <-> Dark theme */
 html.theme-transitioning,
