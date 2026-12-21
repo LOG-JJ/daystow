@@ -313,7 +313,7 @@ export function App() {
         <main
           ref={scrollRef}
           onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}
-          className="tds-scroll flex-1 overflow-y-auto px-4 pt-1 pb-[calc(90px+max(12px,env(safe-area-inset-bottom)))]"
+          className="tds-scroll flex-1 overflow-y-auto px-4 pt-1 pb-[calc(90px+max(28px,env(safe-area-inset-bottom)))]"
         >
           {activeTab === 'home' && (
             <HomeTab
@@ -362,13 +362,19 @@ export function App() {
           )}
         </main>
 
-        <BottomDock activeTab={activeTab} shoppingCount={remainingShoppingCount} onSelect={handleSwitchTab} />
+        <BottomDock
+          activeTab={activeTab}
+          shoppingCount={remainingShoppingCount}
+          darkMode={state.darkMode}
+          scrollRef={scrollRef}
+          onSelect={handleSwitchTab}
+        />
 
         {/* TDS Floating Bottom Toast */}
         {toastMsg && (
           <div
             role="status"
-            className="tds-toast-anim pointer-events-none fixed bottom-[calc(78px+max(12px,env(safe-area-inset-bottom)))] left-1/2 z-50 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg whitespace-nowrap"
+            className="tds-toast-anim pointer-events-none fixed bottom-[calc(78px+max(28px,env(safe-area-inset-bottom)))] left-1/2 z-50 px-4 py-2.5 rounded-full flex items-center gap-2 shadow-lg whitespace-nowrap"
             style={{ backgroundColor: 'var(--tds-toast-bg)', color: 'var(--tds-toast-text)' }}
           >
             <span
