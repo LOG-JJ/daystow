@@ -312,8 +312,11 @@ export function App() {
         {/* Scrollable Screen Body — flows smoothly behind the floating glass dock */}
         <main
           ref={scrollRef}
+          id="daystow-tab-panel"
+          role="tabpanel"
+          aria-labelledby={'dock-tab-' + activeTab}
           onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}
-          className="tds-scroll flex-1 overflow-y-auto px-4 pt-1 pb-[calc(90px+max(28px,env(safe-area-inset-bottom)))]"
+          className="tds-scroll flex-1 overflow-y-auto px-4 pt-1 pb-[calc(120px+env(safe-area-inset-bottom))]"
         >
           {activeTab === 'home' && (
             <HomeTab

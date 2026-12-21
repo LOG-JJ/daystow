@@ -1,4 +1,5 @@
 import type { TabId } from '../../types';
+import { SPEC } from './dockMotion';
 
 interface DockPath {
   d: string;
@@ -65,7 +66,7 @@ export interface DockBounds {
 }
 
 export function tabCenter(bounds: DockBounds, index: number) {
-  return bounds.x + 5 + (bounds.width - 10) / DOCK_TABS.length * (index + 0.5);
+  return bounds.x + SPEC.slotPad + (bounds.width - SPEC.slotPad * 2) / DOCK_TABS.length * (index + 0.5);
 }
 
 const glyphPaths = new Map<string, Path2D>();
@@ -82,7 +83,7 @@ function cachedPath(d: string) {
 export function paintDockGlyphs(
   ctx: CanvasRenderingContext2D,
   bounds: DockBounds,
-  activeIndex: number,
+  accent: boolean,
   shoppingCount: number,
   dark: boolean
 ) {
@@ -94,16 +95,16 @@ export function paintDockGlyphs(
   ctx.lineJoin = 'round';
 
   DOCK_TABS.forEach((tab, index) => {
-    const active = index === activeIndex;
-    const color = active ? (dark ? '#68aeff' : '#0879ec') : (dark ? '#f5f5f7' : '#20252d');
+    const filled = accent && tab.id === 'shopping';
+    const color = accent ? (dark ? '#0A84FF' : '#007AFF') : (dark ? 'rgba(245, 245, 247, 0.88)' : 'rgba(28, 30, 36, 0.85)');
     const cx = tabCenter(bounds, index);
-    const cy = bounds.y + 22.3;
+    const cy = bounds.y + 21.3;
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    for (const shape of active ? tab.selected : tab.outline) {
+    for (const shape of filled ? tab.selected : tab.outline) {
       const path = cachedPath(shape.d);
       if (shape.fill) ctx.fill(path, shape.cutout ? 'evenodd' : 'nonzero');
       else ctx.stroke(path);
@@ -111,18 +112,18 @@ export function paintDockGlyphs(
     ctx.restore();
 
     ctx.fillStyle = color;
-    ctx.font = (active ? '680' : '630') + ' 11.2px "Pretendard Variable", Pretendard, sans-serif';
-    ctx.fillText(tab.label, cx, bounds.y + 46.7);
+    ctx.font = (accent ? '680' : '630') + ' 11.2px "Pretendard Variable", Pretendard, sans-serif';
+    ctx.fillText(tab.label, cx, bounds.y + 45.7);
 
     if (tab.id === 'shopping' && shoppingCount > 0) {
       const label = shoppingCount > 99 ? '99+' : String(shoppingCount);
       const badgeWidth = label.length > 2 ? 25 : label.length > 1 ? 21 : 17;
-      ctx.fillStyle = '#ef4254';
+      ctx.fillStyle = '#F43F5E';
       ctx.beginPath();
       ctx.roundRect(cx + 10, cy - 14, badgeWidth, 16, 8);
       ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.font = '720 10px "Pretendard Variable", Pretendard, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 10px "Pretendard Variable", Pretendard, sans-serif';
       ctx.fillText(label, cx + 10 + badgeWidth / 2, cy - 5.8);
     }
   });

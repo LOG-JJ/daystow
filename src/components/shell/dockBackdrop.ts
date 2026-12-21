@@ -2,90 +2,9 @@ const TILE_HEIGHT = 2200;
 
 export interface BackdropTile {
   sharp: HTMLCanvasElement;
-  blurred: HTMLCanvasElement;
   top: number;
   width: number;
   height: number;
-}
-
-function createCanvas(width: number, height: number) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return canvas;
-}
-
-function blurSmallTexture(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
-  const { width, height } = canvas;
-  const image = ctx.getImageData(0, 0, width, height);
-  const pixels = image.data;
-  const scratch = new Uint8ClampedArray(pixels.length);
-
-  // A short separable binomial blur on the downsampled image avoids sparse
-  // black text artifacts on WebKit versions without CanvasRenderingContext2D.filter.
-  for (let pass = 0; pass < 4; pass++) {
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        const left = (y * width + Math.max(0, x - 1)) * 4;
-        const right = (y * width + Math.min(width - 1, x + 1)) * 4;
-        for (let channel = 0; channel < 4; channel++) {
-          scratch[i + channel] = (pixels[left + channel] + 2 * pixels[i + channel] + pixels[right + channel]) / 4;
-        }
-      }
-    }
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        const above = (Math.max(0, y - 1) * width + x) * 4;
-        const below = (Math.min(height - 1, y + 1) * width + x) * 4;
-        for (let channel = 0; channel < 4; channel++) {
-          pixels[i + channel] = (scratch[above + channel] + 2 * scratch[i + channel] + scratch[below + channel]) / 4;
-        }
-      }
-    }
-  }
-  ctx.putImageData(image, 0, 0);
-}
-
-function blurBackdrop(sharp: HTMLCanvasElement, background: string, scale: number) {
-  const blurred = createCanvas(sharp.width, sharp.height);
-  const ctx = blurred.getContext('2d');
-  if (!ctx) throw new Error('Cannot create the dock blur texture');
-
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, blurred.width, blurred.height);
-  // Canvas filters make the core frosted and preserve the actual sharp scene at the rim.
-  // Downsampling supplies the same continuous soft texture on older Canvas implementations.
-  const supportsFilter = typeof ctx.filter === 'string';
-  if (supportsFilter) {
-    ctx.filter = 'blur(' + 8.5 * scale + 'px)';
-    ctx.drawImage(sharp, 0, 0);
-    ctx.filter = 'none';
-  } else {
-    const small = createCanvas(
-      Math.max(1, Math.ceil(sharp.width / (6 * scale))),
-      Math.max(1, Math.ceil(sharp.height / (6 * scale)))
-    );
-    const smallCtx = small.getContext('2d');
-    if (!smallCtx) return blurred;
-    let source = sharp;
-    // Reduce in short steps so that small text and colorful edges are averaged.
-    while (source.width > small.width * 2 && source.height > small.height * 2) {
-      const half = createCanvas(Math.ceil(source.width / 2), Math.ceil(source.height / 2));
-      const halfCtx = half.getContext('2d');
-      if (!halfCtx) break;
-      halfCtx.imageSmoothingQuality = 'high';
-      halfCtx.drawImage(source, 0, 0, half.width, half.height);
-      source = half;
-    }
-    smallCtx.imageSmoothingQuality = 'high';
-    smallCtx.drawImage(source, 0, 0, small.width, small.height);
-    blurSmallTexture(small, smallCtx);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(small, 0, 0, blurred.width, blurred.height);
-  }
-  return blurred;
 }
 
 /** Snapshot a bounded tile of the actual scrollable content in document coordinates. */
@@ -102,7 +21,7 @@ export async function captureDockBackdrop(
   const totalHeight = Math.max(main.clientHeight, main.scrollHeight);
   const height = Math.min(totalHeight, TILE_HEIGHT);
   const top = Math.max(0, Math.min(totalHeight - height, Math.floor(centerY - height / 2)));
-  const scale = Math.min(1.5, window.devicePixelRatio || 1, maxTextureSize / Math.max(width, height));
+  const scale = Math.min(2, Math.max(1, window.devicePixelRatio || 1), maxTextureSize / Math.max(width, height));
   const background = getComputedStyle(main).getPropertyValue('--tds-bg').trim() || '#f2f4f6';
 
   const sharp = await html2canvas(main, {
@@ -137,5 +56,5 @@ export async function captureDockBackdrop(
   });
 
   if (signal.aborted) throw new DOMException('Capture cancelled', 'AbortError');
-  return { sharp, blurred: blurBackdrop(sharp, background, scale), top, width, height };
+  return { sharp, top, width, height };
 }
