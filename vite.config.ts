@@ -1,7 +1,22 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+function buildRevision() {
+  const sha = process.env.WORKERS_CI_COMMIT_SHA?.trim();
+  if (sha && /^[a-f0-9]{40}$/i.test(sha)) return sha;
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: __dirname,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim();
+  } catch {
+    return 'unversioned';
+  }
+}
 
 export default defineConfig({
   plugins: [
@@ -11,9 +26,7 @@ export default defineConfig({
       name: 'daystow-build-revision',
       apply: 'build',
       transformIndexHtml() {
-        const commit = process.env.WORKERS_CI_COMMIT_SHA;
-        if (!commit || !/^[a-f0-9]{40}$/i.test(commit)) return [];
-        return [{ tag: 'meta', attrs: { name: 'daystow-revision', content: commit } }];
+        return [{ tag: 'meta', attrs: { name: 'daystow-revision', content: buildRevision() } }];
       }
     },
     VitePWA({
