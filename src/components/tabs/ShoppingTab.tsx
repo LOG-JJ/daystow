@@ -3,7 +3,7 @@ import type { ShoppingItem } from '../../types';
 
 interface ShoppingTabProps {
   items: ShoppingItem[];
-  onAdd: (name: string) => void;
+  onAdd: (name: string) => Promise<boolean>;
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
   onConvertToPurchase: (item: ShoppingItem) => void;
@@ -14,12 +14,14 @@ export function ShoppingTab({ items, onAdd, onToggle, onRemove, onConvertToPurch
 
   const remainingCount = items.filter((item) => !item.done).length;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [adding, setAdding] = useState(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = text.trim();
-    if (!trimmed) return;
-    onAdd(trimmed);
-    setText('');
+    if (!trimmed || adding) return;
+    setAdding(true);
+    if (await onAdd(trimmed)) setText(current => current === text ? '' : current);
+    setAdding(false);
   };
 
   return (
@@ -45,7 +47,7 @@ export function ShoppingTab({ items, onAdd, onToggle, onRemove, onConvertToPurch
           </div>
           <button
             type="submit"
-            disabled={!text.trim()}
+            disabled={adding || !text.trim()}
             className="tds-cta-btn px-4 min-h-[44px] rounded-[12px] tds-t6 font-semibold shrink-0"
           >
             추가

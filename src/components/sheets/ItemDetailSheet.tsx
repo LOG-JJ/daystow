@@ -8,7 +8,7 @@ interface ItemDetailSheetProps {
   onClose: () => void;
   onDelete: (id: string) => void;
   onEdit: (item: PurchaseItem) => void;
-  onRepurchase: (item: PurchaseItem) => void;
+  onRepurchase?: (item: PurchaseItem) => void;
 }
 
 export function ItemDetailSheet({ item, onClose, onDelete, onEdit, onRepurchase }: ItemDetailSheetProps) {
@@ -72,13 +72,13 @@ export function ItemDetailSheet({ item, onClose, onDelete, onEdit, onRepurchase 
             <span className="font-medium tds-num" style={{ color: 'var(--tds-grey900)' }}>{formatFullDate(item.date)}</span>
           </div>
           <div className="flex justify-between py-1">
-            <span className="font-normal" style={{ color: 'var(--tds-grey600)' }}>보유 수량</span>
+            <span className="font-normal" style={{ color: 'var(--tds-grey600)' }}>{onRepurchase ? '보유 수량' : '이전 기록 수량'}</span>
             <span className="font-medium tds-num" style={{ color: 'var(--tds-grey900)' }}>{item.qty}개</span>
           </div>
           <div className="flex justify-between py-1">
             <span className="font-normal" style={{ color: 'var(--tds-grey600)' }}>예상 교체 주기</span>
             <span className="font-medium" style={{ color: daysLeft <= 4 ? 'var(--tds-red500)' : 'var(--tds-blue500)' }}>
-              {item.cycleDays}일 ({daysLeft}일 남음)
+              {item.cycleDays}일 ({!onRepurchase ? '재구매 완료' : item.qty === 0 ? '소진 완료' : `${daysLeft}일 남음`})
             </span>
           </div>
           {item.memo && (
@@ -89,13 +89,15 @@ export function ItemDetailSheet({ item, onClose, onDelete, onEdit, onRepurchase 
         </div>
 
         <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={() => onRepurchase(item)}
-            className="tds-cta-btn w-full h-[52px] rounded-[14px] tds-t6 font-semibold"
-          >
-            다시 샀어요
-          </button>
+          {onRepurchase && (
+            <button
+              type="button"
+              onClick={() => onRepurchase(item)}
+              className="tds-cta-btn w-full h-[52px] rounded-[14px] tds-t6 font-semibold"
+            >
+              다시 샀어요
+            </button>
+          )}
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"

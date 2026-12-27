@@ -142,7 +142,7 @@ export function PantryTab({ purchases, onStepQty, onSelectItem }: PantryTabProps
                           className="px-1.5 py-0.5 rounded-[5px] tds-caption font-medium"
                           style={{ backgroundColor: badgeBg, color: badgeFg }}
                         >
-                          {daysLeft === 0 ? '소진 임박' : `${daysLeft}일 남음`}
+                          {item.qty === 0 ? '소진 완료' : daysLeft === 0 ? '소진 임박' : `${daysLeft}일 남음`}
                         </span>
                         <span className="tds-t7 font-normal tds-num" style={{ color: 'var(--tds-grey600)' }}>
                           {formatWon(item.price)}
@@ -160,7 +160,8 @@ export function PantryTab({ purchases, onStepQty, onSelectItem }: PantryTabProps
                       type="button"
                       onClick={() => onStepQty(item.id, -1)}
                       aria-label={`${item.name} 수량 줄이기`}
-                      className="tds-press w-9 h-9 rounded-[8px] flex items-center justify-center tds-t5 font-medium"
+                      disabled={item.qty === 0}
+                      className="tds-press disabled:opacity-40 w-9 h-9 rounded-[8px] flex items-center justify-center tds-t5 font-medium"
                       style={{ backgroundColor: 'var(--tds-surface)', color: 'var(--tds-grey700)' }}
                     >
                       −

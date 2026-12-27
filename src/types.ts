@@ -44,6 +44,10 @@ export interface PurchaseItem {
   date: string; // YYYY-MM-DD
   store: string;
   qty: number;
+  /** Date from which the current remaining quantity is measured. */
+  stockDate?: string;
+  /** Explicit repurchase link. Older transactions remain in spending history. */
+  replacesId?: string;
   cycleDays: number;
   icon: ItemIconType;
   memo?: string;

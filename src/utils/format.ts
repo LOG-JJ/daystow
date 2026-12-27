@@ -22,14 +22,11 @@ export function addDaysISO(baseISO: string, deltaDays: number): string {
   return toISODate(dt);
 }
 
-export function getDaysLeft(purchase: PurchaseItem, todayISO: string = getTodayISO()): number {
-  const [py, pm, pd] = purchase.date.split('-').map(Number);
-  const [ty, tm, td] = todayISO.split('-').map(Number);
-  const pDate = new Date(py, pm - 1, pd);
-  const tDate = new Date(ty, tm - 1, td);
-  const elapsed = Math.floor((tDate.getTime() - pDate.getTime()) / (1000 * 60 * 60 * 24));
-  const totalLife = purchase.cycleDays * Math.max(1, purchase.qty);
-  return Math.max(0, totalLife - Math.max(0, elapsed));
+export function getDaysLeft(purchase: Pick<PurchaseItem, 'date' | 'stockDate' | 'qty' | 'cycleDays'>, todayISO = getTodayISO()): number {
+  if (purchase.qty <= 0) return 0;
+  // ISO calendar dates parse at UTC midnight, so DST cannot change the day count.
+  const elapsed = (Date.parse(todayISO) - Date.parse(purchase.stockDate ?? purchase.date)) / 86400000;
+  return Math.max(0, purchase.cycleDays * purchase.qty - Math.max(0, elapsed));
 }
 
 export function formatShortDate(iso: string): string {

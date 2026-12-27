@@ -7,6 +7,15 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    {
+      name: 'daystow-build-revision',
+      apply: 'build',
+      transformIndexHtml() {
+        const commit = process.env.WORKERS_CI_COMMIT_SHA;
+        if (!commit || !/^[a-f0-9]{40}$/i.test(commit)) return [];
+        return [{ tag: 'meta', attrs: { name: 'daystow-revision', content: commit } }];
+      }
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],

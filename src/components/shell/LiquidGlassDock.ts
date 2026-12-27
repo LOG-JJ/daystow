@@ -70,6 +70,7 @@ export class LiquidGlassDock {
   private capturing: AbortController | null = null;
   private capturePending = false;
   private captureFailed = false;
+  private retryCount = 0;
   private frameId: number | null = null;
   private lastFrame = 0;
   private disposed = false;
@@ -218,6 +219,7 @@ export class LiquidGlassDock {
     this.tile = null;
     this.sceneDirty = true;
     this.captureFailed = false;
+    this.retryCount = 0;
     this.setRenderer(false);
     this.cancelCapture();
     this.queueCapture(0);
@@ -253,12 +255,21 @@ export class LiquidGlassDock {
       const tile = await captureDockBackdrop(this.main, center, maxTextureSize, controller.signal);
       if (!this.disposed && !controller.signal.aborted) {
         this.tile = tile;
+        this.retryCount = 0;
         this.sceneDirty = true;
         this.requestFrame();
       }
     } catch (error) {
       if (!controller.signal.aborted && !this.disposed) {
-        this.captureFailed = true;
+        // Never keep old content visible beneath the new tab. Use the CSS dock
+        // until a fresh tile is available and bound automatic retries.
+        this.tile = null;
+        this.setRenderer(false);
+        this.captureFailed = this.retryCount >= 2;
+        if (!this.captureFailed) {
+          this.retryCount++;
+          this.queueCapture(500 * this.retryCount);
+        }
         console.warn('Daystow dock backdrop capture failed', error);
       }
     } finally {
@@ -277,12 +288,7 @@ export class LiquidGlassDock {
     if (appearance.shoppingCount !== this.appearance.shoppingCount || themeChanged) this.tabsDirty = true;
     this.appearance = appearance;
     if (tabChanged && appearance.activeIndex !== this.selectedIndex) this.release(appearance.activeIndex, true);
-    if (themeChanged) this.invalidateBackdrop();
-    else if (tabChanged) {
-      this.captureFailed = false;
-      this.cancelCapture();
-      this.queueCapture(0);
-    }
+    if (themeChanged || tabChanged) this.invalidateBackdrop();
     this.requestFrame();
   }
 
@@ -388,7 +394,7 @@ export class LiquidGlassDock {
         if (!this.capturing) this.queueCapture(CAPTURE_DEBOUNCE);
       }
 
-      if (tile) {
+      if (covered) {
         try {
           this.draw(tile, canvasRect.left - mainRect.left, contentY);
           this.setRenderer(true);

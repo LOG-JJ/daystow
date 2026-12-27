@@ -19,13 +19,14 @@ export interface PurchaseDraft {
   icon?: ItemIconType;
   memo?: string;
   fromShoppingId?: string;
+  repurchaseId?: string;
 }
 
 interface AddPurchaseSheetProps {
   open: boolean;
   initialDraft: PurchaseDraft | null;
   onClose: () => void;
-  onSave: (item: Omit<PurchaseItem, 'id'>, editId?: string, fromShoppingId?: string) => void;
+  onSave: (item: Omit<PurchaseItem, 'id'>) => Promise<void>;
 }
 
 const PRESETS: { label: string; name: string; category: Category; price: number; cycleDays: number; icon: ItemIconType }[] = [
@@ -98,6 +99,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
   if (!open) return null;
 
   const isEdit = Boolean(initialDraft?.id);
+  const minQty = isEdit ? 0 : 1;
   const priceNum = Number(priceStr);
   const nameValid = name.trim().length > 0;
   const priceValid = Number.isSafeInteger(priceNum) && priceNum > 0;
@@ -158,7 +160,7 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
     return '결제 금액을 입력해 주세요';
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
     if (!formValid || submitting || closing) return;
@@ -166,24 +168,21 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
     setSubmitting(true);
     const resolvedStore = store === '직접 입력' ? (customStore.trim() || '기타') : store;
 
-    window.setTimeout(() => {
-      onSave(
-        {
-          name: name.trim(),
-          category,
-          price: priceNum,
-          date: date || getTodayISO(),
-          store: resolvedStore,
-          qty,
-          cycleDays,
-          icon,
-          memo: memo.trim() || undefined
-        },
-        initialDraft?.id,
-        initialDraft?.fromShoppingId
-      );
+    try {
+      await onSave({
+        name: name.trim(),
+        category,
+        price: priceNum,
+        date: date || getTodayISO(),
+        store: resolvedStore,
+        qty,
+        cycleDays,
+        icon,
+        memo: memo.trim() || undefined
+      });
+    } finally {
       setSubmitting(false);
-    }, 320);
+    }
   };
 
   return (
@@ -411,14 +410,15 @@ export function AddPurchaseSheet({ open, initialDraft, onClose, onSave }: AddPur
             <div className="p-4 rounded-[16px] space-y-4" style={{ backgroundColor: 'var(--tds-grey100)' }}>
               <div className="flex items-center justify-between">
                 <span className="tds-t7 font-medium" style={{ color: 'var(--tds-grey700)' }}>
-                  구매 수량
+                  {isEdit ? '보유 수량' : '구매 수량'}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     aria-label="수량 줄이기"
+                    disabled={qty <= minQty}
                     onClick={() => {
-                      setQty((q) => Math.max(1, q - 1));
+                      setQty((q) => Math.max(minQty, q - 1));
                       setQtyPulse((n) => n + 1);
                     }}
                     className="tds-press w-9 h-9 rounded-[9px] flex items-center justify-center tds-t5 font-medium"

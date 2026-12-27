@@ -57,9 +57,7 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
   const selectedDayItems = byDay[selectedDay] ?? [];
   const selectedDaySum = selectedDayItems.reduce((s, i) => s + i.price, 0);
 
-  // Category breakdown (for viewed month, or all purchases if viewed month is empty)
-  const breakdownSource = monthPurchases.length > 0 ? monthPurchases : purchases;
-  const catSums = breakdownSource.reduce<Partial<Record<Category, number>>>((acc, p) => {
+  const catSums = monthPurchases.reduce<Partial<Record<Category, number>>>((acc, p) => {
     acc[p.category] = (acc[p.category] ?? 0) + p.price;
     return acc;
   }, {});
@@ -303,12 +301,12 @@ export function SpendingTab({ purchases, pastMonths, onSelectItem }: SpendingTab
           {/* Category Breakdown */}
           <section className="tds-card p-6 tds-enter" style={{ ['--d' as string]: '95ms' }}>
             <h2 className="tds-t5 font-semibold mb-3" style={{ color: 'var(--tds-grey900)' }}>
-              어디에 가장 많이 썼나요
+              {viewYear}년 {viewMonth}월 카테고리별 지출
             </h2>
 
             {catEntries.length === 0 ? (
               <p className="tds-t7 font-normal py-2" style={{ color: 'var(--tds-grey600)' }}>
-                구매 기록을 남기면 카테고리별 비중을 보여드려요
+                이 달에는 구매 기록이 없어요
               </p>
             ) : (
               <>

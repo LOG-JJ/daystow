@@ -5,6 +5,7 @@ import { ItemIcon } from '../ui/Icons';
 
 interface HomeTabProps {
   purchases: PurchaseItem[];
+  stock: PurchaseItem[];
   onOpenAdd: () => void;
   onRepurchase: (item: PurchaseItem) => void;
   onSelectItem: (item: PurchaseItem) => void;
@@ -13,6 +14,7 @@ interface HomeTabProps {
 
 export function HomeTab({
   purchases,
+  stock,
   onOpenAdd,
   onRepurchase,
   onSelectItem,
@@ -45,7 +47,7 @@ export function HomeTab({
     return () => cancelAnimationFrame(rafId);
   }, [monthTotal]);
 
-  const urgentItems = [...purchases]
+  const urgentItems = stock
     .map((item) => ({ item, daysLeft: getDaysLeft(item) }))
     .filter(({ daysLeft }) => daysLeft <= 10)
     .sort((a, b) => a.daysLeft - b.daysLeft);
@@ -138,7 +140,7 @@ export function HomeTab({
                       className="tds-t7 font-medium"
                       style={{ color: daysLeft <= 4 ? 'var(--tds-red500)' : 'var(--tds-orange500)' }}
                     >
-                      {daysLeft === 0 ? '오늘 다 떨어질 때가 됐어요' : `${daysLeft}일 뒤에 떨어져요`}
+                      {item.qty === 0 ? '다 썼어요' : daysLeft === 0 ? '오늘 다 떨어질 때가 됐어요' : `${daysLeft}일 뒤에 떨어져요`}
                     </p>
                   </div>
                 </button>

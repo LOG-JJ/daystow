@@ -9,9 +9,10 @@ import { PantryTab } from './components/tabs/PantryTab';
 import { ShoppingTab } from './components/tabs/ShoppingTab';
 import { SpendingTab } from './components/tabs/SpendingTab';
 import { DaystowMark } from './components/ui/Icons';
-import { loadState, saveState } from './data/storage';
-import type { DaystowState, PurchaseItem, ShoppingItem, TabId } from './types';
-import { formatWon, getTodayISO } from './utils/format';
+import { loadState, saveChange, syncStorage, type Change } from './data/storage';
+import { addPurchase, changeStock, currentStock, deletePurchase, recordId } from './data/inventory';
+import type { PurchaseItem, ShoppingItem, TabId } from './types';
+import { formatWon, getDaysLeft, getTodayISO } from './utils/format';
 import {
   DARK_STATUS_COLOR,
   LIGHT_STATUS_COLOR,
@@ -20,30 +21,31 @@ import {
 } from './utils/statusBar';
 import { useTdsRipple } from './utils/useTdsRipple';
 
-const DEPLETED_SHOPPING_HINT = '다 써서 담았어요';
-
-function removeDepletedShoppingItems(shopping: ShoppingItem[], purchase: PurchaseItem) {
-  return shopping.filter((item) => {
-    if (item.depletedPurchaseId !== undefined) return item.depletedPurchaseId !== purchase.id;
-
-    // Older automatic entries only stored the hint and the item's details.
-    const matchesLegacyEntry = item.hint === DEPLETED_SHOPPING_HINT &&
-      item.name === purchase.name && item.category === purchase.category && item.icon === purchase.icon;
-    return !matchesLegacyEntry;
-  });
+function downloadJSON(raw: string, name: string) {
+  const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `daystow-${name}-${getTodayISO()}.json`;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function App() {
   useTdsRipple();
-  const [state, setState] = useState<DaystowState>(() => loadState());
+  const [snapshot, setSnapshot] = useState(loadState);
+  const { state } = snapshot;
+  const darkMode = state?.darkMode ?? false;
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [showSplash, setShowSplash] = useState(true);
-  const [splashThemeActive, setSplashThemeActive] = useState(true);
+  const [splashThemeActive, setSplashThemeActive] = useState(Boolean(state));
   const [scrolled, setScrolled] = useState(false);
 
   const [addSheetOpen, setAddSheetOpen] = useState(false);
   const [purchaseDraft, setPurchaseDraft] = useState<PurchaseDraft | null>(null);
-  const [selectedItem, setSelectedItem] = useState<PurchaseItem | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedItem = state?.purchases.find(p => p.id === selectedId) ?? null;
+  const selectItem = (item: PurchaseItem) => setSelectedId(item.id);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -54,20 +56,31 @@ export function App() {
   const completeTimerRef = useRef<number | null>(null);
   const themeAnimTimerRef = useRef<number | null>(null);
 
-  // Persist to localStorage
-  useEffect(() => {
-    saveState(state);
-  }, [state]);
+  const refresh = useCallback(() => setSnapshot(loadState()), []);
+  useEffect(() => syncStorage(refresh), [refresh]);
+
+  const commit = async (change: Change) => {
+    setSaveError(null);
+    try {
+      if (await saveChange(change, setSnapshot)) return true;
+      setSaveError('기록이 변경됐어요. 최신 내용을 확인한 뒤 다시 시도해 주세요.');
+    } catch (error) {
+      setSaveError(error instanceof DOMException && error.name === 'QuotaExceededError'
+        ? '저장 공간이 부족해요. 공간을 확보한 뒤 다시 저장해 주세요.'
+        : '저장하지 못했어요. 저장 권한을 확인하고 다시 시도해 주세요.');
+    }
+    return false;
+  };
 
   // Update the fixed top edge and browser tint in the same paint as the app theme.
   useLayoutEffect(() => {
     const html = document.documentElement;
-    html.classList.toggle('dark', state.darkMode);
+    html.classList.toggle('dark', darkMode);
     html.classList.toggle('splash', splashThemeActive);
     syncStatusBarColor(
-      splashThemeActive ? SPLASH_STATUS_COLOR : state.darkMode ? DARK_STATUS_COLOR : LIGHT_STATUS_COLOR
+      splashThemeActive ? SPLASH_STATUS_COLOR : darkMode ? DARK_STATUS_COLOR : LIGHT_STATUS_COLOR
     );
-  }, [state.darkMode, splashThemeActive]);
+  }, [darkMode, splashThemeActive]);
 
   const handleToggleDark = () => {
     const html = document.documentElement;
@@ -76,7 +89,7 @@ export function App() {
     themeAnimTimerRef.current = window.setTimeout(() => {
       html.classList.remove('theme-transitioning');
     }, 400);
-    setState((prev) => ({ ...prev, darkMode: !prev.darkMode }));
+    void commit(prev => ({ ...prev, darkMode: !prev.darkMode }));
   };
 
   const showToast = useCallback((msg: string) => {
@@ -110,114 +123,88 @@ export function App() {
 
   const closePurchaseSheet = useCallback(() => setAddSheetOpen(false), []);
 
-  const handleSavePurchase = (
-    itemData: Omit<PurchaseItem, 'id'>,
-    editId?: string,
-    fromShoppingId?: string
-  ) => {
-    setAddSheetOpen(false);
-    setState((prev) => {
-      const nextPurchases = editId
-        ? prev.purchases.map((p) => (p.id === editId ? { ...itemData, id: editId } : p))
-        : [{ ...itemData, id: `p-${Date.now()}` }, ...prev.purchases];
-
-      let shopping = fromShoppingId
-        ? prev.shopping.filter((s) => s.id !== fromShoppingId)
-        : prev.shopping;
-      const editedPurchase = editId ? prev.purchases.find((p) => p.id === editId) : undefined;
-      if (editedPurchase?.qty === 0 && itemData.qty > 0) {
-        shopping = removeDepletedShoppingItems(shopping, editedPurchase);
-      }
-
-      return { ...prev, purchases: nextPurchases, shopping };
+  const repurchase = (item: PurchaseItem) => {
+    setSelectedId(null);
+    openNewRecord({
+      repurchaseId: item.id,
+      name: item.name,
+      category: item.category,
+      price: item.price,
+      date: getTodayISO(),
+      store: item.store,
+      cycleDays: item.cycleDays,
+      icon: item.icon
     });
+  };
 
-    if (editId) {
+  const handleSavePurchase = async (itemData: Omit<PurchaseItem, 'id'>) => {
+    const { id, fromShoppingId, repurchaseId } = purchaseDraft ?? {};
+    const saved = await commit(prev => {
+      if (!id) return addPurchase(prev, itemData, fromShoppingId, repurchaseId);
+      const prior = prev.purchases.find(p => p.id === id);
+      // Don't silently overwrite an edit or a stock adjustment made in another window.
+      if (!prior || JSON.stringify(prior) !== JSON.stringify(purchaseDraft)) return null;
+      return changeStock(prev, prior, { ...itemData, id });
+    });
+    if (!saved) return;
+    setAddSheetOpen(false);
+    if (id) {
       showToast('구매 기록을 수정했어요');
     } else {
+      const days = getDaysLeft(itemData);
       showComplete(
         `${formatWon(itemData.price)} 기록을 저장했어요`,
-        `${itemData.cycleDays}일 뒤에 다시 알려드릴게요`,
+        days > 0 ? `예상 소진일까지 ${days}일 남았어요` : '예상 소진일이 되었어요',
         '서랍에 차곡차곡 저장했어요'
       );
     }
   };
 
-  const handleDeletePurchase = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      purchases: prev.purchases.filter((p) => p.id !== id)
-    }));
-    setSelectedItem(null);
-    showToast('기록을 지웠어요');
-  };
-
-  const handleStepQty = (id: string, delta: number) => {
-    const shoppingId = `shop-${Date.now()}-${id}`;
-
-    setState((prev) => {
-      const target = prev.purchases.find((p) => p.id === id);
-      if (!target) return prev;
-      const nextQty = Math.max(0, target.qty + delta);
-      const purchases = prev.purchases.map((p) => (p.id === id ? { ...p, qty: nextQty } : p));
-      let shopping = prev.shopping;
-
-      if (target.qty === 0 && nextQty > 0) {
-        shopping = removeDepletedShoppingItems(shopping, target);
-      } else if (nextQty === 0 && !prev.shopping.some((s) => s.name === target.name && !s.done)) {
-        shopping = [
-          {
-            id: shoppingId,
-            depletedPurchaseId: target.id,
-            name: target.name,
-            category: target.category,
-            icon: target.icon,
-            hint: DEPLETED_SHOPPING_HINT,
-            done: false
-          },
-          ...prev.shopping
-        ];
-      }
-
-      return { ...prev, purchases, shopping };
-    });
-
-    if (state.purchases.some((p) => p.id === id && p.qty + delta <= 0)) {
-      showToast('다 썼어요. 장보기 메모에 담아뒀어요');
+  const handleDeletePurchase = async (id: string) => {
+    if (await commit(prev => deletePurchase(prev, id))) {
+      setSelectedId(null);
+      showToast('기록을 지웠어요');
     }
   };
 
-  const handleAddShopping = (name: string) => {
-    setState((prev) => ({
-      ...prev,
-      shopping: [
-        {
-          id: `shop-${Date.now()}`,
-          name,
-          category: '생활잡화',
-          icon: 'bag',
-          hint: '직접 적었어요',
-          done: false
-        },
-        ...prev.shopping
-      ]
-    }));
-    showToast('장보기 메모에 추가했어요');
+  const handleStepQty = async (id: string, delta: number) => {
+    let depleted = false;
+    const saved = await commit(prev => {
+      const item = currentStock(prev.purchases).find(p => p.id === id);
+      if (!item) return null;
+      const qty = Math.max(0, item.qty + delta);
+      if (item.qty === qty) return prev;
+      depleted = qty === 0;
+      return changeStock(prev, item, { ...item, qty });
+    });
+    if (saved && depleted) showToast('다 썼어요. 장보기 메모에 담아뒀어요');
   };
 
-  const handleToggleShopping = (id: string) => {
-    setState((prev) => ({
+  const handleAddShopping = async (name: string) => {
+    const saved = await commit(prev => ({
       ...prev,
-      shopping: prev.shopping.map((s) => (s.id === id ? { ...s, done: !s.done } : s))
+      shopping: [{
+        id: recordId('shop'),
+        name,
+        category: '생활잡화',
+        icon: 'bag',
+        hint: '직접 적었어요',
+        done: false
+      }, ...prev.shopping]
     }));
+    if (saved) showToast('장보기 메모에 추가했어요');
+    return saved;
   };
 
-  const handleRemoveShopping = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      shopping: prev.shopping.filter((s) => s.id !== id)
-    }));
-  };
+  const handleToggleShopping = (id: string) => commit(prev => ({
+    ...prev,
+    shopping: prev.shopping.map(s => s.id === id ? { ...s, done: !s.done } : s)
+  }));
+
+  const handleRemoveShopping = (id: string) => commit(prev => ({
+    ...prev,
+    shopping: prev.shopping.filter(s => s.id !== id)
+  }));
 
   const handleConvertShopping = (item: ShoppingItem) => {
     openNewRecord({
@@ -230,17 +217,30 @@ export function App() {
     });
   };
 
+  if (!state) {
+    const { raw } = snapshot;
+    return (
+      <main className="app-frame fixed inset-0 flex items-center justify-center p-5">
+        <section className="tds-card max-w-[390px] p-6 space-y-4" role="alert">
+          <h1 className="tds-t4 font-bold">기록을 열 수 없어요</h1>
+          <p className="tds-t6">{snapshot.error}</p>
+          {raw !== undefined && (
+            <button className="tds-cta-btn w-full h-12 rounded-xl" onClick={() => downloadJSON(raw, 'original')}>
+              원본 파일 내려받기
+            </button>
+          )}
+          <button className="tds-press w-full h-12 rounded-xl" onClick={refresh}>다시 읽기</button>
+        </section>
+      </main>
+    );
+  }
+
   const handleExportJSON = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `daystow-backup-${getTodayISO()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJSON(JSON.stringify(state, null, 2), 'backup');
     showToast('백업 파일을 저장했어요');
   };
 
+  const stock = currentStock(state.purchases);
   const remainingShoppingCount = state.shopping.filter((s) => !s.done).length;
 
   return (
@@ -322,27 +322,18 @@ export function App() {
             <HomeTab
               purchases={state.purchases}
               onOpenAdd={() => openNewRecord()}
-              onRepurchase={(item) =>
-                openNewRecord({
-                  name: item.name,
-                  category: item.category,
-                  price: item.price,
-                  date: getTodayISO(),
-                  store: item.store,
-                  cycleDays: item.cycleDays,
-                  icon: item.icon
-                })
-              }
-              onSelectItem={setSelectedItem}
+              stock={stock}
+              onRepurchase={repurchase}
+              onSelectItem={selectItem}
               onGoSpending={() => handleSwitchTab('spending')}
             />
           )}
 
           {activeTab === 'pantry' && (
             <PantryTab
-              purchases={state.purchases}
+              purchases={stock}
               onStepQty={handleStepQty}
-              onSelectItem={setSelectedItem}
+              onSelectItem={selectItem}
             />
           )}
 
@@ -350,7 +341,7 @@ export function App() {
             <SpendingTab
               purchases={state.purchases}
               pastMonths={state.pastMonths}
-              onSelectItem={setSelectedItem}
+              onSelectItem={selectItem}
             />
           )}
 
@@ -368,10 +359,18 @@ export function App() {
         <BottomDock
           activeTab={activeTab}
           shoppingCount={remainingShoppingCount}
-          darkMode={state.darkMode}
+          darkMode={darkMode}
           scrollRef={scrollRef}
           onSelect={handleSwitchTab}
         />
+
+        {saveError && (
+          <div role="alert" className="fixed top-[calc(12px+env(safe-area-inset-top))] z-[70] w-[90%] max-w-[390px] self-center flex items-center gap-3 rounded-2xl px-4 py-3 shadow-lg tds-t7"
+            style={{ backgroundColor: 'var(--tds-toast-bg)', color: 'var(--tds-toast-text)' }}>
+            <span className="flex-1">{saveError}</span>
+            <button className="p-2" onClick={() => setSaveError(null)}>닫기</button>
+          </div>
+        )}
 
         {/* TDS Floating Bottom Toast */}
         {toastMsg && (
@@ -425,29 +424,18 @@ export function App() {
 
         <ItemDetailSheet
           item={selectedItem}
-          onClose={() => setSelectedItem(null)}
+          onClose={() => setSelectedId(null)}
           onDelete={handleDeletePurchase}
           onEdit={(item) => {
-            setSelectedItem(null);
+            setSelectedId(null);
             openNewRecord({ ...item });
           }}
-          onRepurchase={(item) => {
-            setSelectedItem(null);
-            openNewRecord({
-              name: item.name,
-              category: item.category,
-              price: item.price,
-              date: getTodayISO(),
-              store: item.store,
-              cycleDays: item.cycleDays,
-              icon: item.icon
-            });
-          }}
+          onRepurchase={stock.some(p => p.id === selectedId) ? repurchase : undefined}
         />
 
         <SettingsSheet
           open={settingsOpen}
-          darkMode={state.darkMode}
+          darkMode={darkMode}
           onClose={() => setSettingsOpen(false)}
           onToggleDark={handleToggleDark}
           onExportJSON={handleExportJSON}
